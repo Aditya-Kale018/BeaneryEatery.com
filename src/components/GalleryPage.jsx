@@ -32,6 +32,15 @@ const ITEMS = UPLOADED_IMAGES.map((image, index) => ({
 
 export default function GalleryPage() {
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' && window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const selectedItem = selectedIndex !== null ? ITEMS[selectedIndex] : null;
 
@@ -60,23 +69,23 @@ export default function GalleryPage() {
     <main className="gallery-page" style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: '#241a16' }}>
       <DriftWall
         items={ITEMS}
-        columns={4}
-        tileWidth={260}
-        tileHeight={180}
-        gap={14}
-        tilt={14}
-        turn={-10}
-        perspective={1500}
-        depth={110}
-        speed={38}
+        columns={isMobile ? 2 : 4}
+        tileWidth={isMobile ? 150 : 260}
+        tileHeight={isMobile ? 105 : 180}
+        gap={isMobile ? 10 : 14}
+        tilt={isMobile ? 6 : 14}
+        turn={isMobile ? 0 : -10}
+        perspective={isMobile ? 1000 : 1500}
+        depth={isMobile ? 50 : 110}
+        speed={isMobile ? 30 : 38}
         direction="up"
         variance={0.3}
-        parallax={0.5}
-        lift={72}
+        parallax={isMobile ? 0 : 0.5}
+        lift={isMobile ? 32 : 72}
         fade={0.5}
         dim={0.65}
         overlayColor="#241a16"
-        radius={14}
+        radius={isMobile ? 10 : 14}
         onItemClick={(item) => {
           const idx = ITEMS.findIndex(i => i.image === item.image);
           if (idx !== -1) setSelectedIndex(idx);
