@@ -1600,6 +1600,9 @@ export default class App extends React.Component {
               The Pass
             </a>
           </div>
+          <div style={st("margin-top:36px;padding-top:24px;border-top:1px solid rgba(251,248,244,.12);text-align:center;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(251,248,244,.4)")}>
+            Designed and developed by Aurelis Digital
+          </div>
         </div>
       </footer>
       </>
