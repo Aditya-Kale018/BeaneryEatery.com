@@ -1,0 +1,6 @@
+{
+  "name": "Beanery | Coffee, Kitchen & Gatherings in Pune",
+  "description": "Beanery is an all-day dining room in Pune for specialty coffee, breakfast, lunch, evening plates and warm hospitality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

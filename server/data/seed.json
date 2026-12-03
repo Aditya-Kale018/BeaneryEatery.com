@@ -1,0 +1,1407 @@
+{
+  "content": {
+    "site": {
+      "reserveUrl": "https://www.district.in/dining/pune/beanery-cafe-senapati-bapat-road",
+      "mapsUrl": "https://maps.app.goo.gl/VFNfybtJFMzzDoCM9?g_st=aw",
+      "instagramUrl": "https://www.instagram.com/beanery.pune/",
+      "liveMenuUrl": "https://www.zomato.com/pune/beanery-cafe-senapati-bapat-road/order?disableOpenApp=1&fsc=1"
+    },
+    "pages": {
+      "home": {
+        "label": "Home",
+        "eyebrowLeft": "Pune, India",
+        "eyebrowRight": "Coffee · Kitchen · Gatherings",
+        "titleLine1": "Made for coffee.",
+        "titleLine2": "Built for the whole day.",
+        "intro": "From traceable coffees and precise brews to sourdough, pasta and dessert, Beanery is built around the things we want to return to, made with care, served without fuss."
+      },
+      "coffee": {
+        "label": "Coffee",
+        "eyebrowLeft": "Coffee",
+        "eyebrowRight": "Origins · Espresso · Manual brews",
+        "titleLine1": "Coffee, chosen",
+        "titleLine2": "with purpose,",
+        "titleLine3": "brewed with care.",
+        "intro": "Our coffee list moves with the season. We choose traceable lots for sweetness and character, then dial each one for the way it is served: espresso, filter or milk."
+      },
+      "story": {
+        "label": "Our story",
+        "eyebrowLeft": "Our story",
+        "eyebrowRight": "Senapati Bapat Road · Pune",
+        "titleLine1": "Made from coffee.",
+        "titleLine2": "Shaped by the room.",
+        "intro": ""
+      },
+      "experiences": {
+        "label": "Events",
+        "eyebrowLeft": "Gather at Beanery",
+        "eyebrowRight": "Private lounge · Rooftop · Business gatherings",
+        "titleLine1": "Make room for",
+        "titleLine2": "something",
+        "titleLine3": "worth gathering for.",
+        "intro": "Tell us what you are planning. We’ll help you find the right setting at Beanery."
+      },
+      "journal": {
+        "label": "Journal",
+        "eyebrowLeft": "Journal",
+        "eyebrowRight": "Coffee · Food · People · Behind the scenes",
+        "titleLine1": "Stories from behind",
+        "titleLine2": "the cup and plate.",
+        "intro": ""
+      },
+      "visit": {
+        "label": "Visit",
+        "eyebrowLeft": "Visit Beanery",
+        "eyebrowRight": "Doors open from 8 AM",
+        "titleLine1": "Beanery,",
+        "titleLine2": "Senapati Bapat Road.",
+        "intro": "",
+        "address": "Beside Chaturshrungi Temple\nSenapati Bapat Road\nPune 411016",
+        "hours": "Mon – Thu 8:00 – 23:00\nFri – Sun 8:00 – 23:30\nKitchen until 22:30",
+        "contact": "+91 98609 34080\nhello@beanery.cafe\n@beanery.pune",
+        "goodToKnow": "Walk-ins welcome\nLaptops welcome until 5 PM\nStreet parking after 7 PM"
+      }
+    },
+    "menu": {
+      "eyebrowLeft": "Beanery · Pune",
+      "eyebrowRight": "Served daily from 8 AM",
+      "kicker": "The full menu",
+      "titleLine1": "Choose well.",
+      "titleLine2": "Stay a while.",
+      "intro": "A full guide to our coffee, kitchen and bakery. Availability and pricing can change with the day; the live ordering menu is always current.",
+      "legendNote": "Please tell the team about allergies before ordering.",
+      "groups": [
+        {
+          "id": "manual-brewing",
+          "number": "01",
+          "title": "Manual Brewing",
+          "note": "Choose your bean and brewing method · Available hot or iced.",
+          "items": [
+            {
+              "name": "Ratnagiri Culture",
+              "description": "Rose · Peach · Hibiscus",
+              "diet": "",
+              "price": "₹290/-"
+            },
+            {
+              "name": "Attikan Arabica",
+              "description": "Citrus · Dark chocolate · Fig",
+              "diet": "",
+              "price": "₹290/-"
+            },
+            {
+              "name": "Pineapple Fermented",
+              "description": "Berry · Milk chocolate · Almonds",
+              "diet": "",
+              "price": "₹290/-"
+            },
+            {
+              "name": "Carbonic Natural",
+              "description": "Fig · Red apple · Lemon",
+              "diet": "",
+              "price": "₹290/-"
+            },
+            {
+              "name": "V60 Pour Over",
+              "description": "Clean · Bright · Aromatic",
+              "diet": "",
+              "price": ""
+            },
+            {
+              "name": "Clever Dripper",
+              "description": "Smooth · Sweet · Full-bodied",
+              "diet": "",
+              "price": ""
+            },
+            {
+              "name": "Chemex",
+              "description": "Clean · Light · Silky",
+              "diet": "",
+              "price": ""
+            },
+            {
+              "name": "Origami",
+              "description": "Sweet · Balanced · Expressive",
+              "diet": "",
+              "price": ""
+            },
+            {
+              "name": "French Press",
+              "description": "Rich · Bold · Textured",
+              "diet": "",
+              "price": ""
+            },
+            {
+              "name": "Kalita Wave",
+              "description": "Balanced · Sweet · Smooth",
+              "diet": "",
+              "price": ""
+            },
+            {
+              "name": "AeroPress",
+              "description": "Smooth · Vibrant · Versatile",
+              "diet": "",
+              "price": ""
+            }
+          ]
+        },
+        {
+          "id": "espresso-classics",
+          "number": "02",
+          "title": "Espresso Classics",
+          "note": "Espresso favourites, served hot or iced where noted.",
+          "items": [
+            {
+              "name": "Espresso Double Shot",
+              "description": "Rich, bold and concentrated.",
+              "diet": "",
+              "price": "₹150/-"
+            },
+            {
+              "name": "Americano (Hot/Iced)",
+              "description": "Espresso, lengthened with water.",
+              "diet": "",
+              "price": "₹180/- hot · ₹210/- iced"
+            },
+            {
+              "name": "Cortado",
+              "description": "Equal parts espresso and warm milk.",
+              "diet": "",
+              "price": "₹180/-"
+            },
+            {
+              "name": "Latte (Hot/Iced)",
+              "description": "Smooth espresso with silky milk.",
+              "diet": "",
+              "price": "₹210/- hot · ₹230/- iced"
+            },
+            {
+              "name": "Cappuccino (Hot/Iced)",
+              "description": "Espresso, velvety milk and airy foam.",
+              "diet": "",
+              "price": "₹210/- hot · ₹220/- iced"
+            },
+            {
+              "name": "Cafe Mocha (Hot/Iced)",
+              "description": "Espresso, chocolate and creamy milk.",
+              "diet": "",
+              "price": "₹235/- hot · ₹235/- iced"
+            },
+            {
+              "name": "Spanish Bon Bon",
+              "description": "Espresso layered with sweet condensed milk.",
+              "diet": "",
+              "price": "₹180/-"
+            },
+            {
+              "name": "Affogato",
+              "description": "Arabic espresso with vanilla ice cream.",
+              "diet": "",
+              "price": "₹250/-"
+            }
+          ]
+        },
+        {
+          "id": "iced-coffee",
+          "number": "03",
+          "title": "Iced Coffee",
+          "note": "Chilled coffee favourites.",
+          "items": [
+            {
+              "name": "Vietnamese Coffee",
+              "description": "Robusta and chicory filter coffee, sweetened with condensed milk and served over ice.",
+              "diet": "",
+              "price": "₹250/-"
+            },
+            {
+              "name": "Shakerato",
+              "description": "Robusta and chicory filter coffee with condensed milk and cinnamon, shaken over ice.",
+              "diet": "",
+              "price": "₹265/-"
+            },
+            {
+              "name": "Biscoff Iced Latte",
+              "description": "Espresso, creamy milk and Biscoff spread, served over ice.",
+              "diet": "",
+              "price": "₹265/-"
+            }
+          ]
+        },
+        {
+          "id": "cold-blends",
+          "number": "04",
+          "title": "Cold Blends",
+          "note": "Blended until smooth and creamy.",
+          "items": [
+            {
+              "name": "Classic Ice Cream Blend",
+              "description": "Vanilla ice cream, milk and espresso.",
+              "diet": "",
+              "price": "₹250/-"
+            },
+            {
+              "name": "Brownie Crumble Blend",
+              "description": "Espresso, milk, vanilla ice cream and brownie crumble.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Biscoff Blend",
+              "description": "Espresso, milk, vanilla ice cream, Biscoff spread and cookie crumble.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Nutella Mocha Blend",
+              "description": "Espresso, milk, vanilla ice cream, Nutella and mocha.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Milk Alternatives",
+              "description": "Oat milk or almond milk.",
+              "diet": "",
+              "price": "₹60/-"
+            },
+            {
+              "name": "Flavour Syrups",
+              "description": "Hazelnut, Irish, caramel or vanilla.",
+              "diet": "",
+              "price": "₹50/-"
+            }
+          ]
+        },
+        {
+          "id": "crafted-cold-brews",
+          "number": "05",
+          "title": "Beanery Crafted Cold Brews",
+          "note": "Slow-brewed for hours and served chilled over ice.",
+          "items": [
+            {
+              "name": "Honey Sun Dried Cold Brew",
+              "description": "Smooth, naturally sweet cold brew with a clean, refreshing finish.",
+              "diet": "",
+              "price": "₹240/-"
+            },
+            {
+              "name": "Whiskey Barrel Aged Cold Brew",
+              "description": "Barrel-aged coffee with rich, warming notes and a smooth finish.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Cold Brew Tonic",
+              "description": "Honey sun-dried cold brew topped with crisp tonic.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Honey Cinnamon Cold Brew",
+              "description": "Honey sun-dried cold brew with cinnamon-infused honey.",
+              "diet": "",
+              "price": "₹240/-"
+            },
+            {
+              "name": "Citrus Cold Brew (Orange/Cranberry)",
+              "description": "Honey sun-dried cold brew, citrus juice and Sprite, served over ice.",
+              "diet": "",
+              "price": "₹300/-"
+            }
+          ]
+        },
+        {
+          "id": "barista-signature",
+          "number": "06",
+          "title": "Barista's Signature",
+          "note": "Crafted specials from behind the bar.",
+          "items": [
+            {
+              "name": "Orange Zest Mocha (Hot/Iced)",
+              "description": "Espresso, chocolate, fresh orange zest and milk, finished with a bright citrus aroma.",
+              "diet": "",
+              "price": "₹250/- hot · ₹260/- iced"
+            },
+            {
+              "name": "Spanish Latte (Hot/Iced)",
+              "description": "Espresso with condensed milk and steamed milk, finished with a delicate sprinkle of cinnamon.",
+              "diet": "",
+              "price": "₹245/- hot · ₹260/- iced"
+            },
+            {
+              "name": "Coconut Groove",
+              "description": "Cold filter coffee with condensed milk and coconut milk, served over ice.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Arabic Date Iced Latte",
+              "description": "Espresso infused with dates and combined with milk.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Banoffee Iced Latte",
+              "description": "Espresso, milk, banana and caramel.",
+              "diet": "",
+              "price": "₹290/-"
+            }
+          ]
+        },
+        {
+          "id": "milkshakes",
+          "number": "07",
+          "title": "Milkshakes",
+          "note": "Vanilla ice cream and milk, blended smooth.",
+          "items": [
+            {
+              "name": "Vanilla Shake",
+              "description": "Vanilla ice cream and milk.",
+              "diet": "",
+              "price": "₹250/-"
+            },
+            {
+              "name": "Nutella Shake",
+              "description": "Vanilla ice cream, milk and Nutella.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Brownie Shake",
+              "description": "Vanilla ice cream, milk and brownie.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Biscoff Shake",
+              "description": "Vanilla ice cream, milk and Biscoff spread.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Strawberry Shake",
+              "description": "Vanilla ice cream, milk and strawberry crush.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Mango Shake",
+              "description": "Vanilla ice cream, milk and mango crush.",
+              "diet": "",
+              "price": "₹280/-"
+            }
+          ]
+        },
+        {
+          "id": "hot-chocolate",
+          "number": "08",
+          "title": "Hot Chocolate",
+          "note": "Rich chocolate cups and toppings.",
+          "items": [
+            {
+              "name": "55% Dark Hot Chocolate",
+              "description": "55% dark chocolate crafted with Callebaut 811.",
+              "diet": "",
+              "price": "₹260/-"
+            },
+            {
+              "name": "Dirty Hot Chocolate",
+              "description": "55% dark chocolate with a shot of espresso.",
+              "diet": "",
+              "price": "₹260/-"
+            },
+            {
+              "name": "Toppings and Finishes",
+              "description": "Marshmallow cloud, roasted nut crunch or chocolate shavings.",
+              "diet": "",
+              "price": "₹45/-"
+            }
+          ]
+        },
+        {
+          "id": "tea-infusions",
+          "number": "09",
+          "title": "Tea & Infusions",
+          "note": "Brewed to bring out each tea’s character.",
+          "items": [
+            {
+              "name": "Jasmine Tea",
+              "description": "Delicately floral with a fragrant, aromatic finish.",
+              "diet": "",
+              "price": "₹150/-"
+            },
+            {
+              "name": "Green Tea",
+              "description": "Light and refreshing with a clean, subtly vegetal character.",
+              "diet": "",
+              "price": "₹150/-"
+            },
+            {
+              "name": "Hibiscus Tea",
+              "description": "Bright and tangy with a naturally vibrant, fruity character.",
+              "diet": "",
+              "price": "₹180/-"
+            },
+            {
+              "name": "Chamomile Tea",
+              "description": "Soft, delicate floral notes with a soothing finish.",
+              "diet": "",
+              "price": "₹150/-"
+            }
+          ]
+        },
+        {
+          "id": "matcha",
+          "number": "10",
+          "title": "Matcha",
+          "note": "Matcha, served hot or iced where noted.",
+          "items": [
+            {
+              "name": "Iced Matcha",
+              "description": "Smooth matcha with creamy milk, served over ice. Flavour or milk alternative available.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Fruited Matcha (Strawberry/Mango)",
+              "description": "Vibrant matcha with creamy milk and your choice of mango or strawberry, served over ice.",
+              "diet": "",
+              "price": "₹290/-"
+            },
+            {
+              "name": "Coconut Cloud Matcha",
+              "description": "Whisked matcha with fresh cream and whipped cream over chilled coconut water and ice.",
+              "diet": "",
+              "price": "₹300/-"
+            }
+          ]
+        },
+        {
+          "id": "ube",
+          "number": "11",
+          "title": "Ube",
+          "note": "Creamy, chilled ube drinks.",
+          "items": [
+            {
+              "name": "Vanilla Ube Latte (Iced)",
+              "description": "Creamy ube, vanilla and milk, served chilled over ice.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Mango Ube (Iced)",
+              "description": "Smooth ube and vibrant mango with creamy milk, served over ice.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Coconut Ube Cloud (Iced)",
+              "description": "Creamy ube with coconut water and a light whipped cream finish, served chilled over ice.",
+              "diet": "",
+              "price": "₹270/-"
+            }
+          ]
+        },
+        {
+          "id": "refreshments",
+          "number": "12",
+          "title": "The Refreshments",
+          "note": "Bright, refreshing drinks served chilled.",
+          "items": [
+            {
+              "name": "Hibiscus Lemonade",
+              "description": "Vibrant hibiscus with zesty lemon.",
+              "diet": "",
+              "price": "₹230/-"
+            },
+            {
+              "name": "Fresh Lime Soda",
+              "description": "Fresh lime, soda and a touch of sweetness.",
+              "diet": "",
+              "price": "₹200/-"
+            },
+            {
+              "name": "Peach Iced Tea",
+              "description": "Refreshing iced tea with delicate peach notes.",
+              "diet": "",
+              "price": "₹200/-"
+            },
+            {
+              "name": "Lemon Iced Tea",
+              "description": "Classic iced tea with bright lemon.",
+              "diet": "",
+              "price": "₹200/-"
+            }
+          ]
+        },
+        {
+          "id": "smoothies",
+          "number": "13",
+          "title": "Smoothies",
+          "note": "Creamy fruit and chocolate blends.",
+          "items": [
+            {
+              "name": "Berry Smoothie",
+              "description": "Mixed berries, milk, banana and yogurt, finished with berry toppings.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Chocolate Banana Smoothie",
+              "description": "Chocolate and banana smoothie with chocolate and banana toppings.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Avocado Smoothie",
+              "description": "Creamy avocado smoothie with a naturally rich finish.",
+              "diet": "",
+              "price": "₹350/-"
+            }
+          ]
+        },
+        {
+          "id": "starters",
+          "number": "14",
+          "title": "Starters",
+          "note": "Small plates for the table.",
+          "items": [
+            {
+              "name": "Classic Fries with Garlic Sauce",
+              "description": "Crispy golden French fries with a creamy garlic dip.",
+              "diet": "",
+              "price": "₹310/-"
+            },
+            {
+              "name": "Smoked Hot Garlic Lotus Stem",
+              "description": "Crispy fried lotus stems in smoky, spicy hot garlic sauce.",
+              "diet": "",
+              "price": "₹285/-"
+            },
+            {
+              "name": "Corn Ribs with Tzatziki Sauce",
+              "description": "Golden-fried corn ribs with peri-peri seasoning and cool tzatziki.",
+              "diet": "",
+              "price": "₹260/-"
+            },
+            {
+              "name": "Couscous with Hummus",
+              "description": "Light couscous with assorted vegetables and creamy hummus.",
+              "diet": "",
+              "price": "₹330/-"
+            },
+            {
+              "name": "Butter Garlic Mushrooms",
+              "description": "Mushrooms sautéed in garlic butter and finished with herbs.",
+              "diet": "",
+              "price": "₹300/-"
+            },
+            {
+              "name": "Crispy Chicken Bites",
+              "description": "Crisp golden chicken with creamy, tangy peri-peri cocktail sauce.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Chicken Croquettes (with Muhammara Sauce)",
+              "description": "Golden chicken croquettes with a tender filling, served with smoky muhammara sauce.",
+              "diet": "",
+              "price": "₹310/-"
+            },
+            {
+              "name": "Garlic Butter Prawns",
+              "description": "Prawns sautéed in garlic butter and finished with herbs.",
+              "diet": "",
+              "price": "₹410/-"
+            },
+            {
+              "name": "Eggplant Cream Cheese Roll",
+              "description": "Eggplant rolls filled with cream cheese over tangy pomodoro sauce.",
+              "diet": "",
+              "price": "₹310/-"
+            },
+            {
+              "name": "Roasted Chicken Harissa Wings",
+              "description": "Roasted chicken wings coated in a bold harissa glaze.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Soya Pudding",
+              "description": "Tender soya pieces tossed in a spicy, tangy hot red sauce.",
+              "diet": "",
+              "price": "₹299/-"
+            },
+            {
+              "name": "Veg Garden Croquettes",
+              "description": "Garden vegetable croquettes with smoky, mildly spicy muhammara.",
+              "diet": "",
+              "price": "₹330/-"
+            },
+            {
+              "name": "Roast Tomato Ricotta",
+              "description": "Blanched tomatoes with olive oil and herbs, served with whipped ricotta.",
+              "diet": "",
+              "price": "₹330/-"
+            },
+            {
+              "name": "Grilled Pomfret with Capers Sauce",
+              "description": "Grilled pomfret, spicy baby potatoes and beans with white wine, butter, garlic and lemon caper sauce.",
+              "diet": "",
+              "price": "₹999/-"
+            },
+            {
+              "name": "Chilli Garlic Prawns",
+              "description": "Prawns in chilli, lemon and ginger-garlic sauce with mint and coriander.",
+              "diet": "",
+              "price": "₹530/-"
+            }
+          ]
+        },
+        {
+          "id": "soups",
+          "number": "15",
+          "title": "Soups",
+          "note": "Comforting bowls, made to order.",
+          "items": [
+            {
+              "name": "Carrot Bisque with Sweet Potato Shard",
+              "description": "Creamy carrot soup topped with a crisp sweet potato shard and fresh cream.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Roasted Bell Pepper & Tomato Soup",
+              "description": "Roasted tomato and bell pepper soup with olive oil and crisp toast.",
+              "diet": "",
+              "price": "₹275/-"
+            },
+            {
+              "name": "Truffle Mushroom Soup",
+              "description": "Creamy mushroom soup with truffle oil and crisp toast.",
+              "diet": "",
+              "price": "₹289/-"
+            },
+            {
+              "name": "Chicken Broth Soup",
+              "description": "Light chicken broth with garlic, herbs and crisp toast.",
+              "diet": "",
+              "price": "₹310/-"
+            }
+          ]
+        },
+        {
+          "id": "salads",
+          "number": "16",
+          "title": "Salads",
+          "note": "Fresh greens, grains and seasonal produce.",
+          "items": [
+            {
+              "name": "Avocado & Coriander Walnut Salad",
+              "description": "Avocado and crunchy walnuts tossed in fresh cilantro dressing.",
+              "diet": "",
+              "price": "₹410/-"
+            },
+            {
+              "name": "Avocado Quinoa Salad",
+              "description": "Quinoa, bell peppers, avocado guacamole, pomegranate, dill and pumpkin seeds.",
+              "diet": "",
+              "price": "₹360/-"
+            },
+            {
+              "name": "Burrata di Puglia with Cherry Tomatoes",
+              "description": "Burrata and roasted cherry tomatoes over pesto, parmesan and fresh basil oil.",
+              "diet": "",
+              "price": "₹455/-"
+            },
+            {
+              "name": "Grilled Chicken Salad with Couscous",
+              "description": "Grilled chicken, greens, vegetables and couscous with lemon-herb chilli-garlic dressing.",
+              "diet": "",
+              "price": "₹340/-"
+            },
+            {
+              "name": "Apple Cranberry Walnut Salad",
+              "description": "Crisp iceberg, apple, lemon-honey vinaigrette, cranberries and pomegranate.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Roasted Beetroot and Citrus Salad",
+              "description": "Roasted beetroot, orange and feta with greens, nuts, seeds and citrus dressing.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Market Green Salad",
+              "description": "Lettuce, cherry tomatoes, lemon vinaigrette, olive oil, red chilli and couscous.",
+              "diet": "",
+              "price": "₹320/-"
+            },
+            {
+              "name": "Cucumber Dill Salad",
+              "description": "Cucumber and cherry tomatoes in burnt garlic-dill dressing with mixed seeds.",
+              "diet": "",
+              "price": "₹300/-"
+            },
+            {
+              "name": "Choice of Protein",
+              "description": "Chicken, egg or paneer.",
+              "diet": "",
+              "price": "₹45/-"
+            }
+          ]
+        },
+        {
+          "id": "sandwiches",
+          "number": "17",
+          "title": "Sandwiches",
+          "note": "Toasted focaccia with sweet potato wafers; bread options vary.",
+          "items": [
+            {
+              "name": "Truffle Mushroom Sandwich",
+              "description": "Roasted mushrooms, garlic, herbs, cheese and truffle oil with mayo dip.",
+              "diet": "",
+              "price": "₹389/-"
+            },
+            {
+              "name": "Chicken Mortadella Sandwich",
+              "description": "Chicken mortadella, salami, lettuce, parmesan and garlic mayo.",
+              "diet": "",
+              "price": "₹410/-"
+            },
+            {
+              "name": "Buffalo Mozzarella Tomato Basil",
+              "description": "Buffalo mozzarella, tomato, basil and pesto with mayo dip.",
+              "diet": "",
+              "price": "₹430/-"
+            },
+            {
+              "name": "Chicken Spicy Mortadella Sandwich",
+              "description": "Spicy chicken mortadella with chilli, garlic, egg and garlic butter.",
+              "diet": "",
+              "price": "₹390/-"
+            },
+            {
+              "name": "Smoked Cottage Cheese Sandwich",
+              "description": "Harissa cottage cheese with onion cocktail sauce.",
+              "diet": "",
+              "price": "₹370/-"
+            },
+            {
+              "name": "Pulled Chicken Sandwich",
+              "description": "Shredded chicken with pineapple salsa and creamy cocktail sauce.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Roasted Vegetable Hummus Sandwich",
+              "description": "Hummus with roasted zucchini, bell peppers and broccoli.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Pesto Chicken Sandwich",
+              "description": "Pesto-marinated chicken, roasted tomatoes and basil pesto.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Paneer Pesto Sandwich",
+              "description": "Pesto-marinated cottage cheese, roasted tomatoes and basil pesto.",
+              "diet": "",
+              "price": "₹385/-"
+            },
+            {
+              "name": "Smoky Chicken Sandwich",
+              "description": "Indian-spiced chicken with smoky mayo and melted mozzarella.",
+              "diet": "",
+              "price": "₹365/-"
+            },
+            {
+              "name": "Ratatouille Sandwich",
+              "description": "Roasted vegetables and eggplant in tomato-basil sauce.",
+              "diet": "",
+              "price": "₹355/-"
+            },
+            {
+              "name": "Chicken Garlic Mayo Sandwich",
+              "description": "Minced chicken with garlic mayo, jalapeño, butter and garlic.",
+              "diet": "",
+              "price": "₹370/-"
+            },
+            {
+              "name": "Protein Power Sandwich",
+              "description": "Grilled chicken, chicken salami, lettuce and garlic mayo, topped with egg.",
+              "diet": "",
+              "price": "₹450/-"
+            },
+            {
+              "name": "Bread Options",
+              "description": "Focaccia or sourdough.",
+              "diet": "",
+              "price": "Charges apply"
+            }
+          ]
+        },
+        {
+          "id": "big-plates",
+          "number": "18",
+          "title": "Big Plates",
+          "note": "A generous plate from the kitchen.",
+          "items": [
+            {
+              "name": "Cottage Cheese Stick",
+              "description": "Grilled coriander-marinated cottage cheese with zucchini spaghetti, cherry tomatoes and parmesan.",
+              "diet": "",
+              "price": "₹510/-"
+            },
+            {
+              "name": "Harissa Grilled Chicken",
+              "description": "Harissa chicken with mashed potatoes and vegetables. Also available in cottage cheese.",
+              "diet": "",
+              "price": "₹510/-"
+            },
+            {
+              "name": "Grilled Chicken Plate",
+              "description": "Herb-grilled chicken with herb rice, vegetables and creamy coconut sauce.",
+              "diet": "",
+              "price": "₹525/-"
+            },
+            {
+              "name": "Chicken Stroganoff",
+              "description": "Chicken and mushrooms in creamy stroganoff sauce with herbs and herb rice.",
+              "diet": "",
+              "price": "₹530/-"
+            },
+            {
+              "name": "Fish and Chips",
+              "description": "Crispy battered fish with golden fries and tartar sauce.",
+              "diet": "",
+              "price": "₹500/-"
+            },
+            {
+              "name": "Grilled Bhetki with Capers Sauce",
+              "description": "Grilled bhetki, spicy baby potatoes and beans with white wine, butter, garlic and lemon caper sauce.",
+              "diet": "",
+              "price": "₹500/-"
+            }
+          ]
+        },
+        {
+          "id": "entree-main-course",
+          "number": "19",
+          "title": "Entrée & Main Course",
+          "note": "Thoughtful, flavour-led plates.",
+          "items": [
+            {
+              "name": "Grilled Paneer al Pesto",
+              "description": "Herb rice, grilled paneer, assorted vegetables and basil pesto sauce.",
+              "diet": "",
+              "price": "₹510/-"
+            },
+            {
+              "name": "Chicken Xacuti with Butter Garlic Rice",
+              "description": "Chicken in Goan-style xacuti curry with aromatic spices and buttery garlic rice.",
+              "diet": "",
+              "price": "₹550/-"
+            },
+            {
+              "name": "Confit Chicken with Mashed Potato",
+              "description": "Slow-cooked confit chicken with creamy mashed potatoes and rich jus.",
+              "diet": "",
+              "price": "₹350/-"
+            }
+          ]
+        },
+        {
+          "id": "burgers",
+          "number": "20",
+          "title": "Burgers",
+          "note": "Served with sweet potato wafers or fries as noted.",
+          "items": [
+            {
+              "name": "Grilled Veggie Burger",
+              "description": "Vegetable patty, lettuce, tomato, cheese and cocktail sauce in a toasted bun.",
+              "diet": "",
+              "price": "₹330/-"
+            },
+            {
+              "name": "Smoky Paneer Burger",
+              "description": "Harissa paneer, lettuce and melted cheese in a toasted bun.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Grilled Chicken Burger",
+              "description": "Spicy grilled chicken, lettuce and garlic mayo in a toasted bun.",
+              "diet": "",
+              "price": "₹389/-"
+            },
+            {
+              "name": "Crunchy Chicken Burger",
+              "description": "Buttermilk-marinated chicken, lettuce, tomato, cheese and cocktail sauce.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Mega-Bun Burger",
+              "description": "Minced chicken patty, chicken salami, lettuce, tomato, garlic mayo and egg.",
+              "diet": "",
+              "price": "₹430/-"
+            },
+            {
+              "name": "Prawns Popper Burger",
+              "description": "Tempura prawns with tartare sauce, capers, parsley, mayo and mustard.",
+              "diet": "",
+              "price": "₹470/-"
+            }
+          ]
+        },
+        {
+          "id": "open-toast",
+          "number": "21",
+          "title": "Open Toast",
+          "note": "Toasted bread topped with savoury favourites.",
+          "items": [
+            {
+              "name": "Baked Beans on Toast",
+              "description": "Homemade baked beans with vegetables, jaggery, chilli and garlic, topped with jalapeño.",
+              "diet": "",
+              "price": "₹310/-"
+            },
+            {
+              "name": "Pulled Chicken Toast",
+              "description": "Shredded chicken with pineapple salsa and cocktail sauce on sourdough.",
+              "diet": "",
+              "price": "₹380/-"
+            },
+            {
+              "name": "Avocado Toast",
+              "description": "Smashed avocado on sourdough; choice of eggs available as an add-on.",
+              "diet": "",
+              "price": "₹389/-"
+            },
+            {
+              "name": "Protein Power Toast",
+              "description": "Roasted chicken, chicken salami, lettuce and garlic sauce with sunny-side-up eggs.",
+              "diet": "",
+              "price": "₹450/-"
+            },
+            {
+              "name": "Burrata Caprese Toast",
+              "description": "Burrata, cherry tomatoes and basil pesto on sourdough.",
+              "diet": "",
+              "price": "₹430/-"
+            },
+            {
+              "name": "Roasted Mushroom Hummus Toast",
+              "description": "Buttered sourdough with hummus, roasted mushrooms and olive oil.",
+              "diet": "",
+              "price": "₹355/-"
+            }
+          ]
+        },
+        {
+          "id": "omelette-eggs",
+          "number": "22",
+          "title": "Omelette & Eggs",
+          "note": "Served with baked beans and toasted sourdough where noted.",
+          "items": [
+            {
+              "name": "Classic Omelette",
+              "description": "Three-egg omelette with salt and pepper.",
+              "diet": "",
+              "price": "₹245/-"
+            },
+            {
+              "name": "Breakfast Platter (3 Eggs)",
+              "description": "Three eggs with baked beans, potatoes, chicken sausage, vegetables and sourdough.",
+              "diet": "",
+              "price": "₹485/-"
+            },
+            {
+              "name": "Masala Omelette",
+              "description": "Three-egg Indian masala omelette with onion, chilli and tomato.",
+              "diet": "",
+              "price": "₹250/-"
+            },
+            {
+              "name": "Chicken Sausage Omelette",
+              "description": "Three-egg omelette with chicken sausages.",
+              "diet": "",
+              "price": "₹255/-"
+            },
+            {
+              "name": "Spanish Omelette",
+              "description": "Spanish-style omelette with fried potatoes and onions.",
+              "diet": "",
+              "price": "₹260/-"
+            },
+            {
+              "name": "Frittata Omelette",
+              "description": "Italian-style frittata with zucchini, bell peppers, olives and vegetables.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Truffle Scrambled Egg",
+              "description": "Creamy scrambled eggs with truffle oil.",
+              "diet": "",
+              "price": "₹270/-"
+            },
+            {
+              "name": "Turkish Eggs",
+              "description": "Poached eggs over garlic Greek yogurt with chilli oil and dill.",
+              "diet": "",
+              "price": "₹330/-"
+            },
+            {
+              "name": "Egg Shakshuka",
+              "description": "Poached eggs in tomato-bell pepper sauce with spinach, chicken ham and hollandaise.",
+              "diet": "",
+              "price": "₹325/-"
+            },
+            {
+              "name": "Eggs Benedict",
+              "description": "Poached eggs with garlic, spinach and chicken ham, finished with hollandaise on sourdough.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Sunny Side Up",
+              "description": "Three sunny-side-up eggs with salt and pepper.",
+              "diet": "",
+              "price": "₹225/-"
+            }
+          ]
+        },
+        {
+          "id": "pasta",
+          "number": "23",
+          "title": "Pasta",
+          "note": "Pasta add-ons available: chicken, broccoli or assorted vegetables.",
+          "items": [
+            {
+              "name": "Spaghetti Aglio e Olio",
+              "description": "Spaghetti with garlic, chilli and olive oil, finished with olives and cherry tomatoes.",
+              "diet": "",
+              "price": "₹445/-"
+            },
+            {
+              "name": "Fettuccini Pasta Parmesan",
+              "description": "Fettuccine in creamy parmesan and garlic sauce, finished with oregano.",
+              "diet": "",
+              "price": "₹460/-"
+            },
+            {
+              "name": "Farfalle Pasta Marinara / Pink Sauce",
+              "description": "Farfalle in tomato marinara or creamy pink sauce, finished with herbs.",
+              "diet": "",
+              "price": "₹480/-"
+            },
+            {
+              "name": "Gnocchi Pasta Pesto",
+              "description": "Gnocchi tossed in basil pesto with olives and cherry tomatoes.",
+              "diet": "",
+              "price": "₹425/-"
+            },
+            {
+              "name": "Gnocchi with Pumpkin Sauce",
+              "description": "Gnocchi in creamy pumpkin sauce with onion, garlic, celery and chilli, topped with parmesan and sweet potato crisps.",
+              "diet": "",
+              "price": "₹450/-"
+            },
+            {
+              "name": "Chicken Lasagna Pasta",
+              "description": "Lasagna sheets layered with chicken ragu, béchamel and melted cheese.",
+              "diet": "",
+              "price": "₹489/-"
+            },
+            {
+              "name": "Pasta Add-ons",
+              "description": "Chicken · Broccoli · Assorted vegetables",
+              "diet": "",
+              "price": "Chicken ₹80/- · Broccoli ₹60/- · Assorted vegetables ₹70/-"
+            }
+          ]
+        },
+        {
+          "id": "wood-fired-pizza",
+          "number": "24",
+          "title": "Wood Fired Oven Pizza",
+          "note": "Authentic wood-fired · hand tossed · fresh dough.",
+          "items": [
+            {
+              "name": "Margherita Pizza",
+              "description": "Neapolitan pizza with tomato sauce, mozzarella and fresh basil.",
+              "diet": "",
+              "price": "₹715/-"
+            },
+            {
+              "name": "Meat Lover's Pizza",
+              "description": "Neapolitan pizza with marinara, chicken sausage, pepperoni and extra cheese.",
+              "diet": "",
+              "price": "₹830/-"
+            },
+            {
+              "name": "Smoky Paprika Cottage Cheese Pizza",
+              "description": "Paprika-marinated cottage cheese, bell peppers, onions and melted cheese.",
+              "diet": "",
+              "price": "₹750/-"
+            },
+            {
+              "name": "Buffalo Chicken Pizza",
+              "description": "Spicy buffalo chicken, onions and mozzarella, finished with ranch.",
+              "diet": "",
+              "price": "₹855/-"
+            },
+            {
+              "name": "Truffle Mushroom Pizza",
+              "description": "Wild mushrooms, mozzarella, truffle oil and fresh arugula.",
+              "diet": "",
+              "price": "₹810/-"
+            },
+            {
+              "name": "New York Style Pizza",
+              "description": "Foldable crust with tomato sauce, melted mozzarella and diced cheese.",
+              "diet": "",
+              "price": "₹869/-"
+            },
+            {
+              "name": "Neapolitan Veg Pizza",
+              "description": "Marinara, mozzarella, seasonal vegetables and cocktail sauce.",
+              "diet": "",
+              "price": "₹730/-"
+            },
+            {
+              "name": "Burrata Arugula Tomato Pizza",
+              "description": "Creamy burrata, sun-dried tomatoes, arugula and fresh salad.",
+              "diet": "",
+              "price": "₹910/-"
+            },
+            {
+              "name": "Chicken Mortadella Burrata Pizza",
+              "description": "Chicken mortadella, creamy burrata and basil pesto.",
+              "diet": "",
+              "price": "₹935/-"
+            },
+            {
+              "name": "Pesto Chicken Pizza",
+              "description": "Grilled chicken, basil pesto, mozzarella and roasted tomatoes.",
+              "diet": "",
+              "price": "₹850/-"
+            },
+            {
+              "name": "Chicken Pepperoni Pizza",
+              "description": "Marinara, onions, spicy chicken pepperoni and melted mozzarella.",
+              "diet": "",
+              "price": "₹779/-"
+            }
+          ]
+        },
+        {
+          "id": "desserts",
+          "number": "25",
+          "title": "Desserts",
+          "note": "Tarts, macarons, brownies and cakes from the bakery.",
+          "items": [
+            {
+              "name": "Tart — Strawberry",
+              "description": "",
+              "diet": "",
+              "price": "₹99/- each"
+            },
+            {
+              "name": "Tart — Berry",
+              "description": "",
+              "diet": "",
+              "price": "₹99/- each"
+            },
+            {
+              "name": "Tart — Chocolate",
+              "description": "",
+              "diet": "",
+              "price": "₹99/- each"
+            },
+            {
+              "name": "Tart — Caramel Chocolate",
+              "description": "",
+              "diet": "",
+              "price": "₹99/- each"
+            },
+            {
+              "name": "Macaron — Strawberry",
+              "description": "",
+              "diet": "",
+              "price": "₹75/- each"
+            },
+            {
+              "name": "Macaron — Coffee",
+              "description": "",
+              "diet": "",
+              "price": "₹75/- each"
+            },
+            {
+              "name": "Macaron — Pista",
+              "description": "",
+              "diet": "",
+              "price": "₹75/- each"
+            },
+            {
+              "name": "Macaron — Biscoff",
+              "description": "",
+              "diet": "",
+              "price": "₹75/- each"
+            },
+            {
+              "name": "Macarons — Pack of 6",
+              "description": "",
+              "diet": "",
+              "price": "₹360/-"
+            },
+            {
+              "name": "Chocolate Brownie",
+              "description": "Chocolate brownie.",
+              "diet": "",
+              "price": "₹200/-"
+            },
+            {
+              "name": "Biscoff Brownie",
+              "description": "Biscoff brownie.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Hazelnut Brownie",
+              "description": "Hazelnut brownie.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Blueberry Lemon Cake",
+              "description": "Blueberry and lemon cake.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Pina Colada Cake",
+              "description": "Pina colada cake.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "London Cake",
+              "description": "London cake.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Dark Chocolate Cake",
+              "description": "Dark chocolate cake.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Chocolate Orange Cake",
+              "description": "Chocolate orange cake.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Nutty Crunch Cake",
+              "description": "Nutty crunch cake.",
+              "diet": "",
+              "price": "₹375/-"
+            },
+            {
+              "name": "Cherry Chocolate Cake",
+              "description": "Cherry chocolate cake.",
+              "diet": "",
+              "price": "₹350/-"
+            }
+          ]
+        },
+        {
+          "id": "pancakes-french-toast",
+          "number": "26",
+          "title": "Pancakes & French Toast",
+          "note": "Freshly made sweet plates.",
+          "items": [
+            {
+              "name": "Nutella Pancakes",
+              "description": "Pancakes with Nutella, fresh strawberries and Nutella cream-cheese frosting.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "Mix Fruits Pancakes",
+              "description": "Pancakes with apple, banana and blueberries, finished with maple syrup.",
+              "diet": "",
+              "price": "₹350/-"
+            },
+            {
+              "name": "French Toast",
+              "description": "French toast with strawberries, blueberries, pear, maple syrup and ice cream.",
+              "diet": "",
+              "price": "₹320/-"
+            },
+            {
+              "name": "Tiramisu",
+              "description": "Tiramisu.",
+              "diet": "",
+              "price": "₹330/-"
+            },
+            {
+              "name": "Sourdough Loaf",
+              "description": "Sourdough loaf.",
+              "diet": "",
+              "price": "₹280/-"
+            },
+            {
+              "name": "Pick Your Four",
+              "description": "Choose any four tarts, macarons and brownies; maximum one brownie.",
+              "diet": "",
+              "price": "₹450/-"
+            }
+          ]
+        }
+      ]
+    },
+    "journal": [
+      {
+        "id": "fb99018d-e3c6-4aa8-bd59-d19bab6e5c80",
+        "title": "",
+        "category": "Coffee",
+        "date": "2026-10-02",
+        "read": "4 min",
+        "dek": "",
+        "body": "",
+        "image": ""
+      }
+    ],
+    "images": {}
+  },
+  "uploads": [
+    {
+      "id": "e0c376ba7a56f445df7be7311dd6c41b",
+      "url": "/uploads/0da5d3f48f067c75abfcf6ed5a92ee9c.jpg",
+      "name": "TAG@LENSSHIMMMER-00266.jpg",
+      "size": 8153083,
+      "uploadedAt": "2026-10-02T15:28:55.248Z"
+    },
+    {
+      "id": "ea4812ba516a343fbb15c4dab7cd6e0c",
+      "url": "/uploads/d508773cf41118095a223c7858f4d1e0.jpg",
+      "name": "TAG@LENSSHIMMMER-00246.jpg",
+      "size": 6536310,
+      "uploadedAt": "2026-10-02T15:24:50.521Z"
+    },
+    {
+      "id": "452b3d69a81808cf9375596e79adb563",
+      "url": "/uploads/8697ad2c26df090ea924d245aceb7051.png",
+      "name": "impact and benefits.png",
+      "size": 1781450,
+      "uploadedAt": "2026-10-02T11:44:41.564Z"
+    }
+  ]
+}

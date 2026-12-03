@@ -1,0 +1,104 @@
+// Photography for the design's image slots, keyed by slot id. Every id used
+// in the app has an image here, so no slot falls back to the placeholder.
+//
+// `s` / `x` / `y` are the slot's crop: scale, plus an x/y pan expressed in
+// percentages of the frame box. These are all default (fill the frame, centred);
+// nudge x or y on an individual slot if a shot wants reframing.
+
+import img_bakery_1 from './bakery-1.webp';
+import img_bean_col from './coffee-pineapple-photo.png';
+import img_bean_eth from './coffee-carbonic-photo.png';
+import img_bean_ind from './coffee-attikan-card.png';
+import img_bean_ken from './coffee-ratnagiri-card.png';
+import img_bev_hero from './bev-hero.webp';
+import img_brew_cb from './brew-cb.webp';
+import img_brew_chemex from './brew-chemex.webp';
+import img_brew_clever from './brew-clever.webp';
+import img_brew_aeropress from './brew-aeropress.webp';
+import img_brew_french_press from './brew-french-press.webp';
+import img_brew_kalita from './brew-kalita.webp';
+import img_brew_origami from './brew-origami.webp';
+import img_brew_v60 from './brew-v60.webp';
+import img_coffee_hero from './coffee-hero.webp';
+import img_exp_2 from './exp-2.webp';
+import img_open_lounge from './open-lounge.webp';
+import img_rooftop_table from './rooftop-table.webp';
+import img_frittata_omelette from './frittata-omelette.webp';
+import img_grilled_pomfret_capers from './grilled-pomfret-capers.webp';
+import img_neapolitan_pizza from './neapolitan-pizza.webp';
+import img_hero_grid_1 from './hero-grid-1.webp';
+import img_hero_grid_2 from './hero-grid-2.webp';
+import img_good_ambience from './good-ambience.webp';
+import img_hero_grid_3 from './hero-grid-3.webp';
+import img_pair_cortado from './pair-cortado.webp';
+import img_pair_espresso from './pair-espresso.webp';
+import img_pair_guji from './pair-guji.webp';
+import img_pair_kenya from './pair-kenya.webp';
+import img_pair_lychee from './pair-lychee.webp';
+import img_roast_tomato_ricotta from './roast-tomato-ricotta.webp';
+import img_eggplant_cream_cheese_roll from './eggplant-cream-cheese-roll.webp';
+import img_chicken_croquettes_muhammara from './chicken-croquettes-muhammara.webp';
+import img_gnocchi_pumpkin_sauce from './gnocchi-pumpkin-sauce.webp';
+import img_truffle_mushroom_sandwich from './truffle-mushroom-sandwich.webp';
+import img_chocolate_orange_cake from './chocolate-orange-cake.webp';
+import img_mango_ube from './mango-ube.webp';
+import img_hot_matcha_latte from './hot-matcha-latte.webp';
+import img_part_afternoon from './part-afternoon.webp';
+import img_part_evening from './part-evening.webp';
+import img_part_morning from './part-morning.webp';
+import img_sunday_brunch from './sunday-brunch.webp';
+import img_story_hero from './story-hero.webp';
+import img_founder_kamlesh from './kamlesh-kale.jpg';
+import img_face_relief from '../brand/beanery-face-relief-v1.webp';
+
+const at = (src, x = 0, y = 0, s = 1) => ({ src, s, x, y });
+
+export const SLOTS = {
+  'face-relief': at(img_face_relief),
+  'bakery-1': at(img_bakery_1),
+  'bean-col': at(img_bean_col),
+  'bean-eth': at(img_bean_eth),
+  'bean-ind': at(img_bean_ind),
+  'bean-ken': at(img_bean_ken),
+  'bev-hero': at(img_bev_hero),
+  'brew-cb': at(img_brew_cb),
+  'brew-chemex': at(img_brew_chemex),
+  'brew-clever': at(img_brew_clever),
+  'brew-aeropress': at(img_brew_aeropress),
+  'brew-french-press': at(img_brew_french_press),
+  'brew-kalita': at(img_brew_kalita),
+  'brew-origami': at(img_brew_origami),
+  'brew-v60': at(img_brew_v60),
+  'coffee-hero': at(img_coffee_hero),
+  'dishstory-1': at(img_hero_grid_2),
+  'exp-2': at(img_exp_2),
+  'open-lounge': at(img_open_lounge),
+  'rooftop-table': at(img_rooftop_table),
+  'feat-coffee': at(img_bean_eth),
+  'frittata-omelette': at(img_frittata_omelette),
+  'grilled-pomfret-capers': at(img_grilled_pomfret_capers),
+  'neapolitan-pizza': at(img_neapolitan_pizza),
+  'hero-grid-1': at(img_hero_grid_1),
+  'hero-grid-2': at(img_hero_grid_2),
+  'good-ambience': at(img_good_ambience),
+  'hero-grid-3': at(img_hero_grid_3),
+  'pair-cortado': at(img_pair_cortado),
+  'pair-espresso': at(img_pair_espresso),
+  'pair-guji': at(img_pair_guji),
+  'pair-kenya': at(img_pair_kenya),
+  'pair-lychee': at(img_pair_lychee),
+  'roast-tomato-ricotta': at(img_roast_tomato_ricotta),
+  'eggplant-cream-cheese-roll': at(img_eggplant_cream_cheese_roll),
+  'chicken-croquettes-muhammara': at(img_chicken_croquettes_muhammara),
+  'gnocchi-pumpkin-sauce': at(img_gnocchi_pumpkin_sauce),
+  'truffle-mushroom-sandwich': at(img_truffle_mushroom_sandwich),
+  'chocolate-orange-cake': at(img_chocolate_orange_cake),
+  'mango-ube': at(img_mango_ube),
+  'hot-matcha-latte': at(img_hot_matcha_latte),
+  'part-afternoon': at(img_part_afternoon),
+  'part-evening': at(img_part_evening),
+  'part-morning': at(img_part_morning),
+  'sunday-brunch': at(img_sunday_brunch),
+  'story-hero': at(img_story_hero),
+  'founder-kamlesh': at(img_founder_kamlesh),
+};

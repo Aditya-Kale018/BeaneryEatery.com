@@ -1,0 +1,1608 @@
+import React from 'react';
+import ImageSlot from './components/ImageSlot';
+import TextLoop from './components/TextLoop';
+import StoryPage from './components/StoryPage';
+import HospitalityHome from './components/HospitalityHome';
+import CafeModules from './components/CafeModules';
+import EventEnquiry from './components/EventEnquiry';
+import UpcomingEvent from './components/UpcomingEvent';
+import GalleryPage from './components/GalleryPage';
+const MenuFlipbook = React.lazy(() => import('./components/MenuFlipbook'));
+import './components/Journal.css';
+import LocalityMap from './components/LocalityMap';
+import logoDark from './assets/brand/beanery-logo-dark.png';
+import logoLight from './assets/brand/beanery-logo-light.png';
+import faceRelief from './assets/brand/beanery-face-relief-v1.webp';
+import flowerLamp from './assets/brand/beanery-flower-lamp-anime-papercraft-v3.webp';
+import venueInterior from './assets/images/beanery-interior-real-v1.webp';
+import { ContentContext } from './content/ContentProvider';
+import { st } from './lib/style';
+import './styles/global.css';
+import './styles/hover.css';
+import './styles/motion.css';
+
+function formatJournalDate(value) {
+  const date = new Date(`${value}T12:00:00`);
+  return Number.isNaN(date.valueOf()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+
+
+/**
+ * Safari paints a grey placeholder box for an <img> that already has layout
+ * dimensions but no decoded data yet - Chrome paints nothing there. `Img`
+ * keeps the element hidden until the load settles, so the box never shows.
+ * The ref covers images the cache completes before React attaches onLoad.
+ */
+function settleImg(el) {
+  if (el && el.complete) el.setAttribute('data-settled', '');
+}
+
+function onSettle(e) {
+  e.currentTarget.setAttribute('data-settled', '');
+}
+
+function Img(props) {
+  return <img {...props} data-await-load="" ref={settleImg} onLoad={onSettle} onError={onSettle} />;
+}
+
+/** Renders newline-separated content as <br />-separated lines. */
+function Lines({ text }) {
+  return String(text ?? '').split('\n').map((line, i) => (
+    <React.Fragment key={i}>
+      {i > 0 ? <br /> : null}
+      {line}
+    </React.Fragment>
+  ));
+}
+
+function PaperFlower({ variant = 'page' }) {
+  return (
+    <div data-paper-flower="" data-flower-variant={variant} aria-hidden="true">
+      <Img src={flowerLamp} alt="" loading="eager" fetchpriority="high" decoding="async" />
+      <span />
+    </div>
+  );
+}
+
+function PracticalFoodMenu({ openOrder, openReserve }) {
+  return (
+    <main className="menu-page">
+      <header className="menu-cover-hero">
+        <img src="/menu-cover.png" alt="Beanery Café & Eatery menu cover artwork" fetchPriority="high" />
+        <div className="menu-cover-hero__actions">
+          <a href="#menu-flipbook">Flip through the menu <span aria-hidden="true">↓</span></a>
+          <button type="button" onClick={openReserve}>Reserve a table</button>
+        </div>
+      </header>
+
+      <section className="menu-book-section" id="menu-flipbook" aria-labelledby="menu-book-heading">
+        <div className="menu-book-section__intro">
+          <p className="menu-kicker">The full Beanery menu</p>
+          <h2 id="menu-book-heading">Take a <em>look inside.</em></h2>
+          <p>Turn through all 16 pages of our menu.</p>
+        </div>
+        <React.Suspense fallback={<div className="menu-flipbook-loading menu-flipbook-loading--inline" role="status">Preparing the Beanery menu…</div>}>
+          <MenuFlipbook open embedded />
+        </React.Suspense>
+      </section>
+
+      <aside className="menu-footer-cta">
+        <div><p className="menu-kicker">Ready when you are</p><h2>Lunch, dinner,<br /><em>or a table in between.</em></h2></div>
+        <div className="menu-actions"><button onClick={openReserve}>Reserve a table</button><button className="menu-actions__quiet" onClick={openOrder}>Order online</button></div>
+      </aside>
+    </main>
+  );
+}
+
+/**
+ * Beanery: Coffee · Kitchen.
+ *
+ * A React port of the Claude Design prototype (`Beanery Website.dc.html`). The
+ * prototype was itself React underneath, so the component logic below is the
+ * design's own: same state shape, same content arrays, same reveal and rail
+ * behaviour. The markup keeps every style as the CSS declaration string the
+ * design authored, parsed by `st()`. Nothing was retyped, so nothing drifted.
+ *
+ * Props mirror the three knobs the design exposed in its properties panel.
+ */
+export default class App extends React.Component {
+  // The site's editable copy, images and links. A class component reads it
+  // through contextType rather than the useContent hook.
+  static contextType = ContentContext;
+
+  static defaultProps = {
+    motion: 'soft', // 'restrained' | 'soft' | 'rich'
+  };
+
+  state = {
+    page: ['home', 'story', 'coffee', 'food', 'experiences', 'gallery', 'journal', 'visit'].includes(window.location.hash.replace('#/', ''))
+      ? window.location.hash.replace('#/', '')
+      : 'home',
+    cup: 0,
+    menu: false,
+    menuBookOpen: false,
+    bean: 0,
+    part: 0,
+  };
+
+  dayparts = [
+    { key: 'Morning', hours: '08:00 to 11:30', title: 'First cups, fresh bakes', copy: 'Start with coffee, a bakery selection or a dish from the all-day menu.', slot: 'part-morning', shot: 'Morning: sunlight across the counter, espresso being pulled, croissants on a tray' },
+    { key: 'Afternoon', hours: '11:30 - 18:00', title: 'Lunch, filters, a little more time', copy: 'Choose pasta, sandwiches, salads, coffee and other all-day menu favourites.', slot: 'part-afternoon', shot: 'Afternoon: a window table, plated pasta and a carafe in the west light' },
+    { key: 'Evening', hours: '18:00 to close', title: 'Coffee still on. Plates for the table.', copy: 'The room settles into the evening with plates to share, dessert to linger over and the espresso machine still on. Beanery does not change character after dark - it simply slows down.', slot: 'part-evening', shot: 'Evening: low warm light, shared plates and glassware on marble, a candle' },
+  ];
+
+  pages = [
+    ['home', 'Home'], ['story', 'Our Story'], ['coffee', 'Coffee'],
+    ['food', 'Menu'], ['experiences', 'Events'], ['gallery', 'Gallery'], ['journal', 'Journal'], ['visit', 'Visit Us'],
+  ];
+
+  go(page) {
+    return (e) => {
+      if (e) e.preventDefault();
+      if (window.location.hash !== `#/${page}`) window.history.pushState({ page }, '', `#/${page}`);
+      this.setState({ page }, () => { window.scrollTo({ top: 0, behavior: 'auto' }); this.onScroll?.(); });
+      requestAnimationFrame(() => this.setupReveals(true));
+    };
+  }
+
+  openMenuBook = () => this.setState({ menuBookOpen: true });
+  closeMenuBook = () => this.setState({ menuBookOpen: false });
+
+  componentDidMount() {
+    let lastNavScrolled = null;
+    let lastNavGallery = null;
+    let scrollScheduled = false;
+
+    this.onScroll = () => {
+      if (scrollScheduled) return;
+      scrollScheduled = true;
+      requestAnimationFrame(() => {
+        scrollScheduled = false;
+        const sy = window.scrollY;
+        const s = sy > 40;
+        const isGallery = this.state.page === 'gallery';
+        if (s !== lastNavScrolled || isGallery !== lastNavGallery) {
+          lastNavScrolled = s;
+          lastNavGallery = isGallery;
+          const n = this.navRef;
+          if (n) {
+            const solidNav = s || isGallery;
+            n.style.background = solidNav ? '#EED7BF' : 'rgba(238,215,191,0)';
+            n.style.boxShadow = solidNav ? '0 1px 0 rgba(53,38,31,.12)' : 'none';
+            n.style.backdropFilter = solidNav ? 'blur(18px) saturate(1.15)' : 'none';
+            n.style.padding = s ? '14px 40px' : '26px 40px';
+          }
+        }
+        if (!this.scrollProgressEl) {
+          this.scrollProgressEl = document.querySelector('[data-scroll-progress]');
+        }
+        if (this.scrollProgressEl) {
+          const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const progress = Math.max(0, Math.min(1, sy / total));
+          this.scrollProgressEl.style.transform = `scaleX(${progress})`;
+        }
+        this.setupReveals();
+      });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    window.addEventListener('resize', this.onScroll, { passive: true });
+    this.onPopState = () => {
+      const page = window.location.hash.replace('#/', '');
+      if (this.pages.some(([key]) => key === page)) this.setState({ page }, () => { window.scrollTo({ top: 0 }); this.onScroll?.(); });
+    };
+    window.addEventListener('popstate', this.onPopState);
+    this.onPointerMove = (event) => {
+      if (!window.matchMedia('(pointer: fine)').matches) return;
+      this.pointerX = event.clientX;
+      if (this.pointerFrame) return;
+      this.pointerFrame = requestAnimationFrame(() => {
+        this.pointerFrame = null;
+        const lamps = document.querySelectorAll('[data-paper-flower]');
+        if (!lamps.length) return;
+        const x = Math.max(-1, Math.min(1, (this.pointerX / window.innerWidth - .5) * 2));
+        lamps.forEach((lamp) => lamp.style.setProperty('--lamp-cursor-angle', `${x * 2.2}deg`));
+      });
+    };
+    this.resetPointer = () => {
+      document.querySelectorAll('[data-paper-flower]').forEach((lamp) => lamp.style.removeProperty('--lamp-cursor-angle'));
+    };
+    window.addEventListener('pointermove', this.onPointerMove, { passive: true });
+    window.addEventListener('blur', this.resetPointer);
+    this.onScroll();
+    this.setupReveals();
+    this.pulse = setInterval(() => this.setupReveals(), 400);
+    this.pulseStop = setTimeout(() => { clearInterval(this.pulse); this.setupReveals(true); }, 6000);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onScroll);
+    window.removeEventListener('popstate', this.onPopState);
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('blur', this.resetPointer);
+    if (this.pointerFrame) cancelAnimationFrame(this.pointerFrame);
+    clearInterval(this.pulse);
+    clearTimeout(this.pulseStop);
+    document.body.style.overflow = '';
+  }
+
+  componentDidUpdate() {
+    this.setupReveals();
+    document.body.style.overflow = this.state.menu ? 'hidden' : '';
+  }
+
+  motionSpec() {
+    const m = this.props.motion || 'soft';
+    if (m === 'restrained') return { y: 10, d: 520 };
+    if (m === 'rich') return { y: 46, d: 1100 };
+    return { y: 22, d: 780 };
+  }
+
+  reveal(el, delay) {
+    el.setAttribute('data-rv', 'shown');
+    el.style.transitionDelay = (delay || 0) + 'ms';
+    el.style.opacity = '1';
+    el.style.transform = 'none';
+  }
+
+  // Scroll-driven, no IntersectionObserver: every pass looks at ALL [data-reveal]
+  // nodes, so nothing can ever be stranded invisible.
+  setupReveals(forceAll) {
+    const { y, d } = this.motionSpec();
+    const nodes = document.querySelectorAll('[data-reveal]');
+    const vh = window.innerHeight;
+    nodes.forEach((el) => {
+      const state = el.getAttribute('data-rv');
+      if (state !== 'hidden' && state !== 'shown') {
+        el.style.transition = `opacity ${d}ms cubic-bezier(.2,.7,.2,1), transform ${d}ms cubic-bezier(.2,.7,.2,1)`;
+        el.style.opacity = '0';
+        el.style.transform = `translateY(${y}px)`;
+        el.setAttribute('data-rv', 'hidden');
+      }
+      if (state === 'shown') return;
+      const delay = parseFloat(el.getAttribute('data-reveal')) || 0;
+      if (forceAll) { this.reveal(el, 0); return; }
+      if (el.getBoundingClientRect().top < vh * 0.92) this.reveal(el, delay);
+    });
+  }
+
+  scrollRail(key, dir) {
+    return () => {
+      const el = this.rails && this.rails[key];
+      if (!el) return;
+      el.scrollBy({ left: dir * Math.min(el.clientWidth * 0.72, 620), behavior: 'smooth' });
+    };
+  }
+
+  railRef(key) {
+    return (el) => { this.rails = this.rails || {}; if (el) this.rails[key] = el; };
+  }
+
+  cups = [
+    {
+      cup: 'Banoffee Iced Latte',
+      notes: 'Espresso · milk · banana · caramel',
+      body: 'Espresso, milk, banana and caramel, served over ice for a smooth, dessert-inspired finish',
+      dish: 'Spaghetti Aglio e Olio',
+      dishNote: 'The latte’s mellow banana and caramel sweetness softens the garlic and chilli, while espresso complements the olives and cherry tomatoes.',
+      slot: 'pair-guji',
+      shot: 'Banoffee Iced Latte with Aglio Olio',
+    },
+    {
+      cup: 'Dirty Hot Chocolate',
+      notes: '55% dark chocolate · espresso',
+      body: '55% dark chocolate with a shot of espresso',
+      dish: 'Nutella Pancakes',
+      dishNote: 'Dark chocolate and espresso add a bittersweet counterpoint to the pancakes’ Nutella sweetness and fresh fruit.',
+      slot: 'pair-cortado',
+      shot: 'Dirty Hot Chocolate with Nutella Pancakes',
+    },
+    {
+      cup: 'Coconut Cloud Matcha',
+      notes: 'Matcha · fresh cream · coconut water',
+      body: 'Whisked matcha with fresh cream and whipped cream over chilled coconut water and ice',
+      dish: 'Gnocchi with Pumpkin Sauce',
+      dishNote: 'Earthy matcha and cool coconut water complement the creamy pumpkin sauce, while a light finish balances parmesan and crisp sweet potato.',
+      slot: 'pair-lychee',
+      shot: 'Coconut Cloud Matcha with Gnocchi with Pumpkin Sauce',
+    },
+    {
+      cup: 'Mango Ube (Iced)',
+      notes: 'Ube · mango · creamy milk',
+      body: 'Smooth ube and vibrant mango with creamy milk, served over ice',
+      dish: 'Neapolitan Veg Pizza',
+      dishNote: 'Chilled mango and creamy ube bring a mellow, fruity finish alongside marinara, mozzarella and seasonal vegetables.',
+      slot: 'pair-kenya',
+      shot: 'Mango Ube with Neapolitan Veg Pizza',
+    },
+    {
+      cup: 'Citrus Cold Brew (Orange/Cranberry)',
+      notes: 'Honey sun-dried coffee · citrus · Sprite',
+      body: 'Honey sun-dried cold brew with citrus juice and Sprite, served over ice',
+      dish: 'Chicken Xacuti with Butter Garlic Rice',
+      dishNote: 'Bright citrus and fizz refresh the palate alongside aromatic Goan xacuti spices and buttery garlic rice.',
+      slot: 'pair-espresso',
+      shot: 'Citrus Cold Brew with Chicken Xacuti and Butter Garlic Rice',
+    },
+  ];
+
+  beans = [
+    {
+      name: 'Carbonic Naturals', badge: '100% Arabica · Indian Origin', subhead: 'Premium Artisanal Coffee',
+      origin: 'Tamil Nadu', farm: 'Carbonic Naturals · Tamil Nadu', alt: 'Indian Origin', acidity: 'High',
+      process: '(Carbonic Maceration) Naturals', roast: 'Light', varietal: '100% Arabica Artisanal', form: 'Whole Beans & Ground Coffee',
+      notes: ['Fig', 'Red Apple', 'Lemon'], brewMethods: ['Origami', 'Clever Dripper'],
+      profile: { Acidity: 90, Body: 45, Sweetness: 72, Clarity: 88, Bitterness: 16 }, slot: 'bean-eth', shot: 'Carbonic naturals coffee beans from Tamil Nadu, warm studio light',
+    },
+    {
+      name: 'Pineapple Fermented', badge: '100% Arabica · Indian Origin', subhead: 'Premium Artisanal Coffee',
+      origin: 'Tamil Nadu', farm: 'Pineapple Fermented · Tamil Nadu', alt: 'Indian Origin', acidity: 'High',
+      process: '(Pineapple Maceration) Naturals', roast: 'Light', varietal: '100% Arabica Artisanal', form: 'Whole Beans & Ground Coffee',
+      notes: ['Berry', 'Milk Chocolate', 'Almonds'], brewMethods: ['French Press', 'V60 Pour Over'],
+      profile: { Acidity: 88, Body: 55, Sweetness: 82, Clarity: 74, Bitterness: 20 }, slot: 'bean-col', shot: 'Pineapple fermented coffee beans, golden hour studio, linen surface',
+    },
+    {
+      name: 'Ratnagiri Culture Process', badge: '100% Arabica · Indian Origin', subhead: 'Premium Artisanal Coffee',
+      origin: 'Maharashtra', farm: 'Ratnagiri Estate · Maharashtra', alt: 'Indian Origin', acidity: 'Mild',
+      process: 'Culture Process', roast: 'Light', varietal: '100% Arabica Artisanal', form: 'Whole Beans & Ground Coffee',
+      notes: ['Rose', 'Peach', 'Hibiscus'], brewMethods: ['Chemex', 'Kalita Wave'],
+      profile: { Acidity: 52, Body: 50, Sweetness: 90, Clarity: 92, Bitterness: 12 }, slot: 'bean-ken', shot: 'Ratnagiri culture coffee beans from Maharashtra, warm natural light',
+    },
+    {
+      name: 'Attikan Estate Arabica', badge: '100% Arabica · Indian Origin', subhead: 'Premium Artisanal Coffee',
+      origin: 'Karnataka, Attikan Estate', farm: 'Attikan Estate · Karnataka', alt: 'Attikan Estate', acidity: 'Medium',
+      process: 'Washed', roast: 'Medium', varietal: '100% Arabica Artisanal', form: 'Whole Beans & Ground Coffee',
+      notes: ['Citrus', 'Dark Chocolate', 'Fig'], brewMethods: ['Aeropress', 'Origami'],
+      profile: { Acidity: 65, Body: 72, Sweetness: 76, Clarity: 80, Bitterness: 36 }, slot: 'bean-ind', shot: 'Attikan estate arabica beans from Karnataka, cupping setup',
+    },
+  ];
+
+  brews = [
+    { name: 'Origami Dripper', kicker: '2:45 min', spec: ['15 g · 240 ml', 'Kalita or cone filter', 'Vibrant & structured'], copy: 'Japanese 20-flute ceramic dripper that accentuates lively florals, clean fruit sweetness and delicate acidity.', price: '₹250/-', slot: 'brew-origami', shot: 'Origami dripper pouring into carafe, studio light' },
+    { name: 'Clever Dripper', kicker: '3:15 min', spec: ['18 g · 260 ml', 'Immersion + paper filter', 'Sweet & balanced'], copy: 'Combines the round body and rich sweetness of full immersion with the crystalline clarity of a paper filter.', price: '₹240/-', slot: 'brew-clever', shot: 'Clever dripper releasing brew into carafe' },
+    { name: 'V60 Pour Over', kicker: '3:30 min', spec: ['15 g · 240 ml', 'Spiral cascade · 92°C', 'Bright & articulate'], copy: 'Single-origin coffee brewed on the Hario V60 to bring out delicate aromatics, citrus notes, and crisp finish.', price: '₹250/-', slot: 'brew-v60', shot: 'Gooseneck kettle pouring in a spiral, steam catching daylight' },
+    { name: 'French Press', kicker: '4 minutes', spec: ['30 g · 500 ml', 'Full immersion', 'Rich & textured'], copy: 'Full-immersion brewing giving a rounder body and softer edges. Served for two, made for a slower table.', price: '₹240/-', slot: 'brew-french-press', shot: 'French press on a linen tray, two cups, morning table' },
+    { name: 'Chemex', kicker: '4:00 min', spec: ['25 g · 400 ml', 'Bonded filter paper', 'Tea-like & pristine'], copy: 'Heavy bonded filters remove all sediment and oils, delivering an exceptionally pure, fragrant, tea-like cup.', price: '₹310/-', slot: 'brew-chemex', shot: 'Chemex glass flask with wood collar, filtered brew' },
+    { name: 'Kalita Wave', kicker: '3:00 min', spec: ['16 g · 250 ml', 'Flat-bottom · 3 holes', 'Even & sweet'], copy: 'Wave-shaped filter and flat bed geometry encourage even extraction and rich, consistent sweetness.', price: '₹250/-', slot: 'brew-kalita', shot: 'Kalita wave dripper, stainless steel, brew dripping into server' },
+    { name: 'AeroPress', kicker: '2:10 inverted', spec: ['15 g · 200 ml', 'Inverted, one press', 'Bright & clean'], copy: 'A compact, expressive brew with a clean finish, especially good when you want sweetness and body without heaviness.', price: '₹240/-', slot: 'brew-aeropress', shot: 'AeroPress mid-plunge, barista hands, close crop' },
+    { name: 'Cold Brew', kicker: '18 hours', spec: ['1:8 concentrate', 'Steeped cold, never heated', 'Slow-crafted'], copy: 'Steeped cold for 18 hours and served over clear ice. Smooth, naturally sweet and low in bitterness.', price: '₹240/-', slot: 'brew-cb', shot: 'Tall glass of cold brew, clear ice, condensation, dark wood' },
+  ];
+
+  signature = [
+    { kicker: 'Starters', name: 'Chicken Croquettes with Muhammara Sauce', copy: 'Golden chicken croquettes with a tender filling, served with smoky muhammara sauce.', slot: 'chicken-croquettes-muhammara', shot: 'Golden chicken croquettes served with smoky muhammara sauce' },
+    { kicker: 'Ube', name: 'Mango Ube', copy: 'Smooth ube and vibrant mango with creamy milk, served over ice.', slot: 'mango-ube', shot: 'Mango ube drink with creamy milk, served over ice' },
+    { kicker: 'Pasta', name: 'Gnocchi with Pumpkin Sauce', copy: 'Soft gnocchi in creamy pumpkin sauce with onion, garlic, celery and chilli, topped with parmesan and sweet potato crisps.', slot: 'gnocchi-pumpkin-sauce', shot: 'Gnocchi in creamy pumpkin sauce with parmesan and sweet potato crisps' },
+    { kicker: 'Matcha', name: 'Iced Matcha', copy: 'Smooth matcha with creamy milk, served over ice.', slot: 'hot-matcha-latte', shot: 'Iced matcha with creamy milk' },
+    { kicker: 'Sandwiches', name: 'Truffle Mushroom Sandwich', copy: 'Toasted focaccia with roasted mushrooms, garlic, herbs, cheese and truffle oil, served with mayo dip and sweet potato wafers.', slot: 'truffle-mushroom-sandwich', shot: 'Toasted focaccia with roasted mushrooms and truffle cheese filling' },
+    { kicker: 'Starters', name: 'Roast Tomato Ricotta', copy: 'Blanched tomatoes with olive oil and herbs, served with whipped ricotta.', slot: 'roast-tomato-ricotta', shot: 'Roast tomatoes with olive oil, herbs and whipped ricotta' },
+    { kicker: 'Cakes', name: 'Chocolate Orange Cake', copy: 'Chocolate cake with a bright orange flavour.', slot: 'chocolate-orange-cake', shot: 'Chocolate orange cake topped with a glazed orange slice' },
+    { kicker: 'Starters', name: 'Eggplant Cream Cheese Roll', copy: 'Tender eggplant rolls filled with creamy cheese, served over a rich and tangy pomodoro sauce.', slot: 'eggplant-cream-cheese-roll', shot: 'Eggplant rolls filled with creamy cheese over pomodoro sauce' },
+  ];
+
+  barDrinks = [
+    { name: 'Barrel Cold Brew', detail: 'Whisky barrel-aged · smooth, warming notes · served over ice', price: '₹270' },
+    { name: 'Orange Mocha', detail: 'Espresso, chocolate, fresh orange zest and milk · hot or iced', price: '₹260' },
+    { name: 'Coconut Groove', detail: 'Cold filter coffee with condensed milk and coconut milk', price: '₹280' },
+    { name: 'Dirty Hot Choc', detail: '55% Callebaut 811 dark chocolate with a shot of espresso', price: '₹260' },
+    { name: 'Coconut Matcha', detail: 'Whisked matcha, fresh cream and whipped cream over coconut water', price: '₹300' },
+    { name: 'Citrus Cold Brew', detail: 'Honey sun-dried cold brew, orange or cranberry citrus and Sprite', price: '₹300' },
+    { name: 'Biscoff Shake', detail: 'Vanilla ice cream and milk blended with Biscoff', price: '₹280' },
+  ];
+
+  renderVals() {
+    const page = this.state.page;
+    const content = this.context;
+    const site = content.site;
+    const copy = content.pages;
+    const journal = Array.isArray(content.journal)
+      ? content.journal.filter((entry) => entry.title && entry.category && entry.date && entry.dek && entry.body && entry.image)
+      : [];
+    const mk = (arr) => arr.map(([key, label]) => ({
+      key, label, go: this.go(key), active: page === key ? '1' : '0',
+      style: page === key ? 'font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:500;color:#A35730;cursor:pointer' : 'font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:500;color:#5E2B17;cursor:pointer',
+    }));
+    const cup = this.cups[this.state.cup] || this.cups[0];
+    const bean = this.beans[this.state.bean] || this.beans[0];
+    const part = this.dayparts[this.state.part] || this.dayparts[0];
+
+    return {
+      copy,
+      site,
+      dayparts: this.dayparts.map((d, i) => ({
+        ...d, i,
+        pick: () => this.setState({ part: i }),
+        style: i === this.state.part
+          ? 'display:flex;justify-content:space-between;align-items:baseline;gap:20px;width:100%;text-align:left;padding:22px 24px;border:none;border-top:1px solid rgba(94,43,23,.16);background:#5E2B17;color:#FBF8F4;cursor:pointer;transition:background .4s ease,color .4s ease'
+          : 'display:flex;justify-content:space-between;align-items:baseline;gap:20px;width:100%;text-align:left;padding:22px 24px;border:none;border-top:1px solid rgba(94,43,23,.16);background:transparent;color:#5E2B17;cursor:pointer;transition:background .4s ease,color .4s ease',
+        hourStyle: i === this.state.part ? 'font-size:11px;letter-spacing:.14em;color:rgba(251,248,244,.65)' : 'font-size:11px;letter-spacing:.14em;color:#96755C',
+      })),
+      part,
+      menuOpen: this.state.menu,
+      menuBookOpen: this.state.menuBookOpen,
+      openMenu: (e) => { if (e) e.preventDefault(); this.setState({ menu: true }); },
+      openMenuBook: this.openMenuBook,
+      closeMenu: (e) => { if (e) e.preventDefault(); this.setState({ menu: false }); },
+      navAll: this.pages.map(([key, label]) => ({
+        key, label,
+        go: (e) => { if (e) e.preventDefault(); if (window.location.hash !== `#/${key}`) window.history.pushState({ page: key }, '', `#/${key}`); this.setState({ menu: false, page: key }, () => { window.scrollTo({ top: 0 }); this.onScroll?.(); }); requestAnimationFrame(() => this.setupReveals(true)); },
+      })),
+      goExperienceSection: (id) => (e) => {
+        if (e) e.preventDefault();
+        const route = '#/experiences';
+        if (window.location.hash !== route) window.history.pushState({ page: 'experiences' }, '', route);
+        this.setState({ page: 'experiences', menu: false }, () => {
+          window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+        });
+      },
+      navRef: (el) => { this.navRef = el; },
+      navLeft: mk(this.pages.slice(0, 4)),
+      navRight: mk(this.pages.slice(4)),
+      goHome: this.go('home'),
+      isHome: page === 'home', isStory: page === 'story', isCoffee: page === 'coffee',
+      isFood: page === 'food', isExp: page === 'experiences', isGallery: page === 'gallery', isJournal: page === 'journal',
+      isVisit: page === 'visit',
+      signature: this.signature,
+      journal,
+      journalPositions: content.imagePositions || {},
+      brews: this.brews,
+      cups: this.cups.map((c, i) => ({
+        ...c, i,
+        pick: () => this.setState({ cup: i }),
+        style: i === this.state.cup
+          ? 'display:block;width:100%;text-align:left;padding:18px 20px;border:none;border-top:1px solid rgba(94,43,23,.14);background:#5E2B17;color:#FBF8F4;cursor:pointer;transition:background .35s ease,color .35s ease'
+          : 'display:block;width:100%;text-align:left;padding:18px 20px;border:none;border-top:1px solid rgba(94,43,23,.14);background:transparent;color:#5E2B17;cursor:pointer;transition:background .35s ease,color .35s ease',
+        subStyle: i === this.state.cup ? 'font-size:11.5px;color:rgba(251,248,244,.7);margin-top:5px' : 'font-size:11.5px;color:#96755C;margin-top:5px',
+      })),
+      cup,
+      cupIndex: this.state.cup,
+      beans: this.beans.map((b, i) => ({
+        ...b, i,
+        pick: () => this.setState({ bean: i }),
+        style: i === this.state.bean
+          ? 'font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:11px 18px;border:1px solid #5E2B17;background:#5E2B17;color:#FBF8F4;cursor:pointer;transition:all .3s ease'
+          : 'font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:11px 18px;border:1px solid rgba(94,43,23,.22);background:transparent;color:#5E2B17;cursor:pointer;transition:all .3s ease',
+      })),
+      bean,
+      beanProfile: Object.keys(bean.profile).map((k) => ({
+        label: k, value: bean.profile[k],
+        barStyle: `height:2px;background:#A35730;width:${bean.profile[k]}%;transition:width .7s cubic-bezier(.2,.7,.2,1)`,
+        num: bean.profile[k],
+      })),
+      railRefSig: this.railRef('sig'), railSigPrev: this.scrollRail('sig', -1), railSigNext: this.scrollRail('sig', 1),
+      railRefBrew: this.railRef('brew'), railBrewPrev: this.scrollRail('brew', -1), railBrewNext: this.scrollRail('brew', 1),
+      openReserve: (e) => {
+        if (e) e.preventDefault();
+        this.setState({ menu: false });
+        window.location.assign(site.reserveUrl);
+      },
+      openOrder: (e) => { if (e) e.preventDefault(); window.open(site.mapsUrl, '_blank', 'noopener,noreferrer'); },
+      openMenuOrder: (e) => { if (e) e.preventDefault(); window.open(site.liveMenuUrl, '_blank', 'noopener,noreferrer'); },
+      goCoffee: this.go('coffee'), goFood: this.go('food'), goStory: this.go('story'),
+      goJournal: this.go('journal'), goVisit: this.go('visit'), goExp: this.go('experiences'),
+    };
+  }
+
+  render() {
+    const {
+      bean, beanProfile, beans, brews, closeMenu, copy, cup, cupIndex, cups, dayparts,
+      goCoffee, goExp, goFood, goHome, goJournal, goStory, goVisit,
+      openMenuBook,
+      isCoffee, isExp, isFood, isGallery, isHome, isJournal, isStory, isVisit,
+      journal, journalPositions, menuOpen, menuBookOpen, navAll, navLeft, navRef, navRight, openMenu, openMenuOrder, openOrder, openReserve,
+      part, railBrewNext, railBrewPrev, railRefBrew,
+      railRefSig, railSigNext, railSigPrev,
+      signature, site, goExperienceSection,
+    } = this.renderVals();
+    const faceImage = this.context.images?.['face-relief'] || faceRelief;
+    const facePosition = this.context.imagePositions?.['face-relief'];
+    const faceStyle = facePosition
+      ? { objectPosition: `${50 + facePosition.x}% ${50 + facePosition.y}%` }
+      : undefined;
+    const journalImageStyle = (entry) => {
+      const position = journalPositions[`journal-${entry.id}`] || { x: 0, y: 0 };
+      return { objectPosition: `${50 + position.x}% ${50 + position.y}%` };
+    };
+
+    return (
+      <>
+      <div data-premium-grain="" aria-hidden="true" />
+      <div data-scroll-progress="" aria-hidden="true" />
+      <div data-site-intro="" aria-hidden="true">
+        <div data-intro-faces="">
+          <Img src={faceImage} alt="" loading="eager" fetchpriority="high" decoding="async" style={faceStyle} />
+          <Img src={faceImage} alt="" loading="eager" fetchpriority="high" decoding="async" style={faceStyle} />
+          <Img src={faceImage} alt="" loading="eager" fetchpriority="high" decoding="async" style={faceStyle} />
+        </div>
+        <div data-intro-lockup="">
+          <small>Awaken the senses</small>
+          <span>Beanery</span>
+          <i />
+          <b>Coffee · Kitchen · Pune</b>
+        </div>
+      </div>
+      <div data-r="nav" style={st("position:fixed;top:0;left:0;right:0;z-index:90;background:rgba(251,248,244,0);transition:background .45s ease,box-shadow .45s ease,padding .45s ease;padding:26px 40px")} ref={navRef}>
+        <div style={st("display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;max-width:1560px;margin:0 auto")}>
+          <button onClick={openMenu} data-r="mobonly" aria-label="Menu" style={st("display:none;align-items:center;gap:10px;background:transparent;border:none;padding:0;cursor:pointer;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#5E2B17")}>
+            <span style={st("display:flex;flex-direction:column;gap:4px;width:22px")}>
+              <span style={st("height:1px;background:#5E2B17;display:block")} />
+              <span style={st("height:1px;background:#5E2B17;display:block")} />
+            </span>
+            {" Menu "}
+          </button>
+          <nav data-r="deskonly" style={st("display:flex;gap:26px;align-items:center")}>
+            {navLeft.map((item, i) => (
+              <a key={i} className="hv1" href={`#/${item.key}`} onClick={item.go} data-navlink="1" data-navactive={item.active} style={st("font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:500;padding-bottom:5px;cursor:pointer")}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <a href="#/home" onClick={goHome} style={st("text-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer")}>
+            <Img src={logoDark} alt="Beanery: Coffee · Kitchen" style={st("width:175px;height:auto;display:block")} />
+          </a>
+          <nav data-r="deskonly" style={st("display:flex;gap:26px;align-items:center;justify-content:flex-end")}>
+            {navRight.map((item, i) => (
+              <React.Fragment key={i}>
+                <a className="hv1" href={`#/${item.key}`} onClick={item.go} data-navlink="1" data-navactive={item.active} style={st("font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:500;padding-bottom:5px;cursor:pointer")}>
+                  {item.label}
+                </a>
+              </React.Fragment>
+            ))}
+            <button className="hv2 cafe-green-button" onClick={openReserve} style={st("font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:13px 22px;cursor:pointer;transition:background .3s ease")}>
+              Reserve a table
+            </button>
+          </nav>
+          <div data-r="mobonly" style={st("display:none;justify-content:flex-end")}>
+            <button onClick={openReserve} style={st("font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:11px 16px;cursor:pointer")}>
+              Book
+            </button>
+          </div>
+        </div>
+      </div>
+      {menuOpen && (
+        <>
+          <div data-overlay="menu" style={st("position:fixed;inset:0;z-index:150;background:#EED7BF;display:flex;flex-direction:column;padding:26px 24px 40px")}>
+            <div style={st("display:flex;justify-content:space-between;align-items:center")}>
+              <Img src={logoDark} alt="Beanery: Coffee · Kitchen" style={st("width:136px;height:auto;display:block")} />
+              <button onClick={closeMenu} aria-label="Close menu" style={st("background:transparent;border:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#96755C;cursor:pointer")}>
+                Close ×
+              </button>
+            </div>
+            <nav style={st("display:flex;flex-direction:column;margin-top:44px;border-top:1px solid rgba(94,43,23,.14)")}>
+              {navAll.map((item, i) => (
+                <a key={i} href={`#/${item.key}`} onClick={item.go} style={st("font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:400;padding:18px 0;border-bottom:1px solid rgba(94,43,23,.14);cursor:pointer")}>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div style={st("margin-top:auto;padding-top:34px;display:flex;flex-direction:column;gap:14px")}>
+              <button onClick={openReserve} style={st("text-align:left;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:19px 24px;cursor:pointer")}>
+                Reserve a table
+              </button>
+              <div style={st("font-size:12.5px;line-height:1.8;color:#96755C")}>
+                Senapati Bapat Road, Pune · Daily from 8 AM
+                <br />
+                +91 98609 34080
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+      <div id="top" />
+      <div key={this.state.page} data-page-enter="" className={isFood ? 'menu-route' : undefined}>
+      <UpcomingEvent page={this.state.page} />
+        {isHome && (
+          <>
+            <div>
+              <section data-home-hero="" data-flower-section="" style={st("padding:146px 40px 0;background:#EED7BF;position:relative;overflow:hidden;isolation:isolate")}>
+                <PaperFlower variant="hero" />
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      {copy.home.eyebrowLeft}
+                    </div>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#96755C")}>
+                      {copy.home.eyebrowRight}
+                    </div>
+                  </div>
+                  <h1 data-reveal="0" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(46px,8.6vw,158px);line-height:.9;letter-spacing:-.03em;margin:52px 0 0")}>
+                    {copy.home.titleLine1}
+                    <br />
+                    <span style={st("font-style:italic;color:#A35730")}>{copy.home.titleLine2}</span>
+                  </h1>
+                  <div data-reveal="120" style={st("display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:end;margin:56px 0 60px")}>
+                    <p style={st("font-size:16.5px;line-height:1.75;color:#6E4A34;max-width:56ch")}>
+                      {copy.home.intro}
+                    </p>
+                    <div style={st("display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap")}>
+                      <button className="hv2 cafe-green-button" onClick={openReserve} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:19px 34px;cursor:pointer;transition:background .35s ease")}>
+                        Reserve a table
+                      </button>
+                      <button className="hv5" onClick={openOrder} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#5E2B17;background:transparent;border:1px solid rgba(94,43,23,.3);padding:19px 34px;cursor:pointer;transition:all .35s ease")}>
+                        Order online
+                      </button>
+                      <button className="hv5" onClick={openMenuBook} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#5E2B17;background:transparent;border:1px solid rgba(94,43,23,.3);padding:19px 34px;cursor:pointer;transition:all .35s ease")}>
+                        Explore Our Menu ↗
+                      </button>
+                    </div>
+                  </div>
+                  <div data-reveal="200" style={st("display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;align-items:stretch")}>
+                    <div style={st("overflow:hidden;height:clamp(380px,58vh,620px);background:#EFE3D8")}>
+                      <div className="hv7" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                        <ImageSlot id="hero-grid-1" priority placeholder="Wide: the dining room in warm daylight - banquette, glassware, marble counter, a table set for lunch" />
+                      </div>
+                    </div>
+                    <div style={st("overflow:hidden;height:clamp(380px,58vh,620px);background:#DFCBB9")}>
+                      <div className="hv7" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                        <ImageSlot id="hero-grid-2" priority placeholder="Close craft: espresso extraction into a warm cup, crema forming, barista hands, shallow depth" />
+                      </div>
+                    </div>
+                    <div style={st("overflow:hidden;height:clamp(380px,58vh,620px);background:#EFE3D8")}>
+                      <div className="hv7" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                        <ImageSlot id="hero-grid-3" priority placeholder="Restaurant plating: chef's hands finishing a dish with sauce and oil, overhead, dark ceramic" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section aria-label="Beanery coffee note" style={st("width:100vw;margin-left:calc(50% - 50vw);padding:44px 0 0;background:#EED7BF")}>
+                <div style={st("width:100%;overflow:hidden")}>
+                  <TextLoop
+                    text="Good coffee, good company, all day long"
+                    shape="line"
+                    speed={100}
+                    direction="forward"
+                    separator=""
+                    curviness={0}
+                    tilt={0}
+                    fontSize={46}
+                    fontWeight={700}
+                    letterSpacing={1.1}
+                    wordSpacing={8}
+                    uppercase
+                    ribbon
+                    ribbonColor="#A35730"
+                    ribbonWidth={68}
+                    edgeFade={0}
+                    cross={false}
+                    draggable={false}
+                    scrollBoost={0}
+                    outline={false}
+                    color="#FBF8F4"
+                    pauseOnHover
+                  />
+                </div>
+              </section>
+              <HospitalityHome openReserve={openReserve} goFood={goFood} goCoffee={goCoffee} goExperiences={goExp} />
+              <section style={st("background:#EFE3D8;padding:120px 40px")}>
+                <div style={st("max-width:1560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:76px;align-items:center")}>
+                  <div data-reveal="0" style={st("overflow:hidden;background:#DFCBB9;aspect-ratio:4/5")}>
+                    <div className="hv7" style={st("width:100%;height:100%;transition:transform 1.5s cubic-bezier(.2,.7,.2,1)")}>
+                      <ImageSlot id="feat-coffee" placeholder="Close craft: V60 pour in a spiral, gooseneck kettle, steam catching daylight (portrait 4:5)" />
+                    </div>
+                  </div>
+                  <div data-feature-copy="">
+                    <div data-feature-relief="" aria-hidden="true">
+                      <span />
+                      <Img src={faceImage} alt="" style={faceStyle} />
+                    </div>
+                    <div data-reveal="40" style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      Featured coffee · On the bar
+                    </div>
+                    <h2 data-reveal="90" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(38px,4.4vw,66px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 0")}>
+                      Carbonic Naturals
+                      <br />
+                      <span style={st("font-style:italic")}>Tamil Nadu · 100% Arabica</span>
+                    </h2>
+                    <p data-reveal="140" style={st("font-size:15.5px;line-height:1.8;color:#6E4A34;margin-top:28px;max-width:48ch")}>
+                      An exceptional Indian artisanal coffee grown in Tamil Nadu, processed with carbonic maceration naturals and roasted light for manual brew. Expect sweet fig and crisp red apple up front, with refreshing lemon brightness through the finish.
+                    </p>
+                    <div data-reveal="190" style={st("margin-top:40px;border-top:1px solid rgba(94,43,23,.18)")}>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid rgba(94,43,23,.12);font-size:13px")}>
+                        <span style={st("letter-spacing:.14em;text-transform:uppercase;font-size:10.5px;color:#96755C")}>
+                          Origin
+                        </span>
+                        <span>Tamil Nadu · Indian Origin</span>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid rgba(94,43,23,.12);font-size:13px")}>
+                        <span style={st("letter-spacing:.14em;text-transform:uppercase;font-size:10.5px;color:#96755C")}>
+                          Process
+                        </span>
+                        <span>(Carbonic Maceration) Naturals</span>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid rgba(94,43,23,.12);font-size:13px")}>
+                        <span style={st("letter-spacing:.14em;text-transform:uppercase;font-size:10.5px;color:#96755C")}>
+                          Roast & Acidity
+                        </span>
+                        <span>Light Roast · High Acidity</span>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;font-size:13px")}>
+                        <span style={st("letter-spacing:.14em;text-transform:uppercase;font-size:10.5px;color:#96755C")}>
+                          Notes & Brew
+                        </span>
+                        <span>Fig · Red Apple · Lemon (Origami, Clever Dripper)</span>
+                      </div>
+                    </div>
+                    <a className="hv9" href="#top" onClick={goCoffee} data-reveal="240" style={st("display:inline-flex;align-items:center;gap:12px;margin-top:36px;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;padding-bottom:8px;border-bottom:1px solid #5E2B17")}>
+                      {"Explore the coffee "}
+                      <span style={st("font-family:Georgia,serif")}>→</span>
+                    </a>
+                  </div>
+                </div>
+              </section>
+              <section style={st("padding:130px 40px;background:#EED7BF")}>
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div data-reveal="0" style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap;padding-bottom:28px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div>
+                      <div className="coffee-pairings__eyebrow" style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                        From the kitchen
+                      </div>
+                      <h2 className="coffee-pairings__title" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(34px,4vw,58px);line-height:1.04;letter-spacing:-.02em;margin-top:18px")}>
+                        A focused menu,
+                        <br />
+                        made for the whole day
+                      </h2>
+                    </div>
+                    <a className="hv9" href="#top" onClick={goFood} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;padding-bottom:8px;border-bottom:1px solid #5E2B17;white-space:nowrap")}>
+                      Explore the menu →
+                    </a>
+                  </div>
+                  <div style={st("display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px")}>
+                    <div data-reveal="40">
+                      <div style={st("overflow:hidden;background:#EFE3D8;aspect-ratio:3/4")}>
+                        <div className="hv10" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                          <ImageSlot id="frittata-omelette" placeholder="Italian-style frittata with vegetables, served with baked beans and sourdough" />
+                        </div>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;gap:16px")}>
+                        <div style={st("display:flex;align-items:center;gap:10px")}>
+                          <span style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                            Italy
+                          </span>
+                        </div>
+                        <div style={st("font-size:11px;color:#96755C")}>Most ordered</div>
+                      </div>
+                      <h3 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:27px;margin-top:10px")}>
+                        Frittata Omelette
+                      </h3>
+                      <p style={st("font-size:14px;line-height:1.75;color:#6E4A34;margin-top:10px")}>
+                        Italian-style frittata with zucchini, bell peppers, olives and assorted vegetables, served with baked beans and sourdough.
+                      </p>
+                    </div>
+                    <div data-reveal="120">
+                      <div style={st("overflow:hidden;background:#EFE3D8;aspect-ratio:3/4")}>
+                        <div className="hv10" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                          <ImageSlot id="neapolitan-pizza" placeholder="Buffalo chicken pizza with onions, mozzarella and ranch" />
+                        </div>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;gap:16px")}>
+                        <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                          AMERICAN
+                        </div>
+                        <div style={st("font-size:11px;color:#96755C")}>All day</div>
+                      </div>
+                      <h3 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:27px;margin-top:10px")}>
+                        Buffalo Chicken Pizza
+                      </h3>
+                      <p style={st("font-size:14px;line-height:1.75;color:#6E4A34;margin-top:10px")}>
+                        Neapolitan-style pizza with spicy buffalo chicken, onions and mozzarella, finished with ranch.
+                      </p>
+                    </div>
+                    <div data-reveal="200">
+                      <div style={st("overflow:hidden;background:#EFE3D8;aspect-ratio:3/4")}>
+                        <div className="hv10" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                          <ImageSlot id="grilled-pomfret-capers" placeholder="Grilled pomfret with lemon caper sauce and vegetables" />
+                        </div>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;gap:16px")}>
+                        <div style={st("display:flex;align-items:center;gap:10px")}>
+                          <span style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                            Continental
+                          </span>
+                          <span style={st("display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#B5473C;border:1px solid rgba(181,71,60,.6);padding:4px 8px")}>
+                            <span style={st("width:5px;height:5px;background:#B5473C;display:block")} />
+                            Non-Veg
+                          </span>
+                        </div>
+                        <div style={st("font-size:11px;color:#96755C")}>Big Plates</div>
+                      </div>
+                      <h3 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:27px;margin-top:10px")}>
+                        Grilled Pomfret with Capers Sauce
+                      </h3>
+                      <p style={st("font-size:14px;line-height:1.75;color:#6E4A34;margin-top:10px")}>
+                        Grilled bhetki with spicy baby potatoes, beans and white wine, butter, garlic and lemon caper sauce.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section className="home-signature-section" style={st("padding:120px 0 130px;background:#5E2B17;color:#FBF8F4;overflow:hidden")}>
+                <div style={st("max-width:1560px;margin:0 auto;padding:0 40px")}>
+                  <div className="home-signature-section__heading" data-reveal="0" style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid rgba(251,248,244,.2)")}>
+                    <div>
+                      <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#B78765;font-weight:500")}>
+                        Beanery favourites
+                      </div>
+                      <h2 className="home-signature-section__title" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(34px,4vw,58px);line-height:1.04;letter-spacing:-.02em;margin-top:18px")}>
+                        The cups and plates
+                        <br />
+                        <span>worth coming back for</span>
+                      </h2>
+                    </div>
+                    <div className="home-signature-section__controls" style={st("display:flex;gap:8px")}>
+                      <button className="hv11" onClick={railSigPrev} aria-label="Previous" style={st("width:48px;height:48px;border:1px solid rgba(251,248,244,.3);background:transparent;color:#FBF8F4;cursor:pointer;font-size:16px;transition:all .3s ease")}>
+                        ←
+                      </button>
+                      <button className="hv11" onClick={railSigNext} aria-label="Next" style={st("width:48px;height:48px;border:1px solid rgba(251,248,244,.3);background:transparent;color:#FBF8F4;cursor:pointer;font-size:16px;transition:all .3s ease")}>
+                        →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="home-signature-section__rail" data-reveal="60" data-rail="" ref={railRefSig} style={st("display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:52px 40px 32px;max-width:1640px;margin:0 auto")}>
+                  {signature.map((s, i) => (
+                    <div className="home-signature-card" key={i} style={st("flex:0 0 380px;scroll-snap-align:start;background:rgba(251,248,244,.05);border:1px solid rgba(251,248,244,.12);padding:24px;display:flex;flex-direction:column;justify-content:space-between")}>
+                      <div>
+                        <div className="home-signature-card__image" style={st("overflow:hidden;background:#71351C;aspect-ratio:1/1")}>
+                          <div className="hv12" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                            <ImageSlot id={s.slot} placeholder={s.shot} />
+                          </div>
+                        </div>
+                        <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#B78765;margin-top:22px")}>
+                          {s.kicker}
+                        </div>
+                        <h3 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:24px;line-height:1.2;margin-top:10px")}>
+                          {s.name}
+                        </h3>
+                        <p style={st("font-size:13.5px;line-height:1.75;color:rgba(251,248,244,.7);margin-top:12px")}>
+                          {s.copy}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              <section data-home-story="" style={st("display:grid;grid-template-columns:1fr 1fr;min-height:88vh;background:#EED7BF")}>
+                <div data-sculpture-copy="" style={st("padding:130px 40px;max-width:820px;margin-right:auto;display:flex;flex-direction:column;justify-content:center;order:2;position:relative;overflow:hidden")}>
+                  <div data-face-signature="" aria-hidden="true">
+                    <Img src={faceImage} alt="" style={faceStyle} />
+                  </div>
+                  <div data-reveal="0" style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                    Why Beanery
+                  </div>
+                  <h2 data-reveal="60" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(36px,4.3vw,64px);line-height:1.03;letter-spacing:-.02em;margin-top:22px")}>
+                    Built around the things
+                    <br />
+                    <span style={st("font-style:italic")}>we come back for.</span>
+                  </h2>
+                  <p data-reveal="120" style={st("font-size:15.5px;line-height:1.8;color:#6E4A34;margin-top:30px;max-width:48ch")}>
+                    Beanery started with coffee, but never stopped there. We wanted a place where the espresso mattered as much as the lunch, the menu felt considered without becoming complicated, and staying for another cup always felt like a good idea.
+                  </p>
+                  <p data-reveal="170" style={st("font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;line-height:1.55;font-style:italic;color:#5E2B17;margin-top:34px;padding-left:24px;border-left:1px solid #A35730;max-width:40ch")}>
+                    “Make the coffee memorable. Make the room worth returning to.”
+                  </p>
+                  <a className="hv9" href="#top" onClick={goStory} data-reveal="220" style={st("display:inline-flex;align-items:center;gap:12px;margin-top:40px;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;padding-bottom:8px;border-bottom:1px solid #5E2B17;align-self:flex-start")}>
+                    {"The Beanery story "}
+                    <span style={st("font-family:Georgia,serif")}>→</span>
+                  </a>
+                </div>
+                <div style={st("position:relative;overflow:hidden;background:#DFCBB9;min-height:520px;order:1")}>
+                  <div data-real-interior="" className="hv7" style={st("position:absolute;inset:0;transition:transform 1.5s cubic-bezier(.2,.7,.2,1)")}>
+                    <Img src={venueInterior} alt="Beanery dining room with cane furniture, flower pendant lights and warm plaster walls" loading="lazy" decoding="async" />
+                    <span>Inside Beanery · Senapati Bapat Road</span>
+                  </div>
+                </div>
+              </section>
+              <section className="coffee-pairings" style={st("padding:130px 40px;background:#EFE3D8")}>
+                <div className="coffee-pairings__inner" style={st("max-width:1560px;margin:0 auto")}>
+                  <div className="coffee-pairings__header" data-reveal="0" style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid rgba(94,43,23,.18)")}>
+                    <div>
+                      <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                        Coffee + food
+                      </div>
+                      <h2 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(34px,4vw,58px);line-height:1.04;letter-spacing:-.02em;margin-top:18px")}>
+                        Coffee meets
+                        <br />
+                        the plate.
+                      </h2>
+                    </div>
+                    <p className="coffee-pairings__intro" style={st("font-size:14px;line-height:1.75;color:#6E4A34;max-width:34ch")}>
+                      Five pairings, featuring dishes and artwork from the Beanery menu.
+                    </p>
+                  </div>
+                  <div className="coffee-pairings__layout" style={st("display:grid;grid-template-columns:minmax(300px,1fr) 1.55fr;gap:56px;margin-top:56px;align-items:start")}>
+                    <div className="coffee-pairings__list" data-reveal="40" style={st("border-bottom:1px solid rgba(94,43,23,.14)")}>
+                      {cups.map((c, i) => (
+                        <button className={`coffee-pairings__item${i === cupIndex ? ' is-active' : ''}`} key={i} onClick={c.pick} aria-pressed={i === cupIndex} style={st(c.style)}>
+                          <span className="coffee-pairings__number" aria-hidden="true">0{i + 1}</span>
+                          <span className="coffee-pairings__item-copy">
+                            <span className="coffee-pairings__drink" style={st("font-size:14.5px;font-weight:500;letter-spacing:.01em")}>{c.cup}</span>
+                            <span className="coffee-pairings__notes" style={st(c.subStyle)}>{c.notes}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="coffee-pairings__feature" data-reveal="100" style={st("display:grid;grid-template-columns:1fr 1fr;gap:0;background:#EED7BF")}>
+                      <div className="coffee-pairings__photo" style={st("overflow:hidden;background:#DFCBB9;min-height:460px")}>
+                        <div className="hv10" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                          <ImageSlot id={cup.slot} placeholder={cup.shot} />
+                        </div>
+                      </div>
+                      <div className="coffee-pairings__detail" style={st("padding:44px 40px;display:flex;flex-direction:column;justify-content:center")}>
+                        <div className="coffee-pairings__kicker" style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                          Pairs with
+                        </div>
+                        <h3 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(26px,2.6vw,38px);line-height:1.1;margin-top:14px")}>
+                          {cup.dish}
+                        </h3>
+                        <p style={st("font-size:14.5px;line-height:1.8;color:#6E4A34;margin-top:18px")}>
+                          {cup.dishNote}
+                        </p>
+                        <div style={st("margin-top:28px;padding-top:18px;border-top:1px solid rgba(94,43,23,.14)")}>
+                          <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C")}>
+                            In the cup
+                          </div>
+                          <div style={st("font-size:14px;margin-top:8px")}>{cup.notes}</div>
+                          <div style={st("font-size:12.5px;color:#96755C;margin-top:6px")}>{cup.body}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section style={st("padding:130px 40px;background:#EED7BF")}>
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div data-reveal="0" style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div>
+                      <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                        Beanery, all day
+                      </div>
+                      <h2 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(34px,4.2vw,62px);line-height:1.02;letter-spacing:-.022em;margin-top:18px")}>
+                        One room.
+                        <br />
+                        Many reasons to stay.
+                      </h2>
+                    </div>
+                    <p style={st("font-size:14.5px;line-height:1.8;color:#6E4A34;max-width:34ch")}>
+                      Morning coffee, a lunch that runs long, an evening plate and one last espresso. The mood changes through the day; the care does not.
+                    </p>
+                  </div>
+                  <div style={st("display:grid;grid-template-columns:minmax(280px,.72fr) 1.28fr;gap:56px;margin-top:54px;align-items:start")}>
+                    <div data-reveal="40" style={st("border-bottom:1px solid rgba(94,43,23,.16)")}>
+                      {dayparts.map((d, i) => (
+                        <button key={i} onClick={d.pick} style={st(d.style)}>
+                          <span style={st("font-family:'Playfair Display',Georgia,serif;font-size:27px;font-weight:400")}>
+                            {d.key}
+                          </span>
+                          <span style={st(d.hourStyle)}>{d.hours}</span>
+                        </button>
+                      ))}
+                      <div style={st("padding:30px 24px 34px;border-top:1px solid rgba(94,43,23,.16)")}>
+                        <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                          Right now
+                        </div>
+                        <p style={st("font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;line-height:1.5;font-style:italic;margin-top:12px")}>
+                          {part.title}
+                        </p>
+                      </div>
+                    </div>
+                    <div data-reveal="100" style={st("position:relative")}>
+                      <div style={st("overflow:hidden;background:#DFCBB9;aspect-ratio:16/9")}>
+                        <div className="hv7" style={st("width:100%;height:100%;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)")}>
+                          <ImageSlot id={part.slot} placeholder={part.shot} />
+                        </div>
+                      </div>
+                      <div style={st("display:grid;grid-template-columns:auto 1fr;gap:44px;margin-top:34px;padding-top:26px;border-top:1px solid rgba(94,43,23,.14)")}>
+                        <div style={st("font-family:'Playfair Display',Georgia,serif;font-size:clamp(28px,3vw,44px);line-height:1;white-space:nowrap")}>
+                          {part.key}
+                        </div>
+                        <p style={st("font-size:15px;line-height:1.85;color:#6E4A34;max-width:52ch")}>{part.copy}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section className="home-find-beanery" style={st("background:#EFE3D8;display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch")}>
+                <div className="home-find-beanery__details" style={st("padding:120px 40px;max-width:840px;margin-left:auto")}>
+                  <div data-reveal="0" style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                    Visit Beanery
+                  </div>
+                  <h2 data-reveal="50" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(34px,4.2vw,60px);line-height:1.03;letter-spacing:-.02em;margin-top:20px")}>
+                    Find Beanery on
+                    <br />
+                    Senapati Bapat Road
+                  </h2>
+                  <div data-reveal="110" style={st("display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:46px")}>
+                    <div>
+                      <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C;padding-bottom:12px;border-bottom:1px solid rgba(94,43,23,.18)")}>
+                        Address
+                      </div>
+                      <p style={st("font-size:15px;line-height:1.75;margin-top:14px")}>
+                        Beanery Coffee · Kitchen
+                        <br />
+                        <Lines text={copy.visit.address} />
+                      </p>
+                    </div>
+                    <div>
+                      <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C;padding-bottom:12px;border-bottom:1px solid rgba(94,43,23,.18)")}>
+                        Hours
+                      </div>
+                      <div style={st("margin-top:14px;font-size:14.5px;line-height:1.9")}>
+                        <div style={st("display:flex;justify-content:space-between;gap:14px")}>
+                          <span>Mon – Thu</span>
+                          <span style={st("color:#6E4A34")}>8:00 – 23:00</span>
+                        </div>
+                        <div style={st("display:flex;justify-content:space-between;gap:14px")}>
+                          <span>Fri – Sun</span>
+                          <span style={st("color:#6E4A34")}>8:00 – 23:30</span>
+                        </div>
+                        <div style={st("display:flex;justify-content:space-between;gap:14px")}>
+                          <span>Kitchen</span>
+                          <span style={st("color:#6E4A34")}>until 22:30</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div data-reveal="160" style={st("display:flex;gap:14px;margin-top:46px;flex-wrap:wrap")}>
+                    <button className="hv2" onClick={openReserve} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:19px 34px;cursor:pointer;transition:background .35s ease")}>
+                      Reserve a table
+                    </button>
+                    <a className="hv15" href="tel:+919860934080" style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#5E2B17;border:1px solid rgba(94,43,23,.3);padding:19px 34px;transition:all .35s ease")}>
+                      +91 98609 34080
+                    </a>
+                  </div>
+                </div>
+                <div className="home-find-beanery__map" style={st("position:relative;overflow:hidden;background:#DFCBB9;min-height:600px")}>
+                  <LocalityMap />
+                  <div style={st("position:absolute;left:32px;top:32px;background:#EED7BF;padding:16px 20px;pointer-events:none")}>
+                    <div style={st("font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                      Beanery · Pune
+                    </div>
+                    <div style={st("font-family:'Playfair Display',Georgia,serif;font-size:17px;margin-top:6px")}>
+                      Senapati Bapat Road
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section style={st("background:#B78765;color:#5E2B17;padding:110px 40px")}>
+                <div style={st("max-width:1560px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:48px;flex-wrap:wrap")}>
+                  <div>
+                    <div data-reveal="0" style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(94,43,23,.72);font-weight:500")}>
+                      Plan a visit
+                    </div>
+                    <h2 data-reveal="50" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(38px,5.6vw,86px);line-height:.98;letter-spacing:-.025em;margin-top:20px")}>
+                      Save a seat.
+                      <br />
+                      Stay a while.
+                    </h2>
+                  </div>
+                  <div data-reveal="110" style={st("display:flex;gap:14px;flex-wrap:wrap")}>
+                    <button className="hv2" onClick={openReserve} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:21px 38px;cursor:pointer;transition:all .35s ease")}>
+                      Reserve a table
+                    </button>
+                    <button className="hv16" onClick={openOrder} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#5E2B17;background:transparent;border:1px solid rgba(94,43,23,.5);padding:21px 38px;cursor:pointer;transition:all .35s ease")}>
+                      Order online
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+        {isCoffee && (
+          <>
+            <div>
+              <section data-flower-section="" style={st("padding:146px 40px 0;background:#EED7BF")}>
+                <PaperFlower variant="coffee" />
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      {copy.coffee.eyebrowLeft}
+                    </div>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#96755C")}>
+                      {copy.coffee.eyebrowRight}
+                    </div>
+                  </div>
+                  <div style={st("display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:end;margin-top:52px")}>
+                    <h1 data-reveal="0" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(44px,7vw,124px);line-height:.93;letter-spacing:-.03em")}>
+                      {copy.coffee.titleLine1}
+                      <br />
+                      {copy.coffee.titleLine2}
+                      <br />
+                      <span style={st("font-style:italic;color:#A35730")}>{copy.coffee.titleLine3}</span>
+                    </h1>
+                    <p data-reveal="80" style={st("font-size:16px;line-height:1.8;color:#6E4A34;max-width:44ch;padding-bottom:14px")}>
+                      {copy.coffee.intro}
+                    </p>
+                  </div>
+                  <div data-reveal="140" style={st("margin-top:64px;overflow:hidden;height:62vh;min-height:430px;background:#EFE3D8")}>
+                    <div className="hv6" style={st("width:100%;height:100%;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)")}>
+                      <ImageSlot id="coffee-hero" priority placeholder="Full-width: cupping table mid-session - bowls, spoons, green and roasted lots, hands (wide editorial crop)" />
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section style={st("padding:120px 40px;background:#EED7BF")}>
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div data-reveal="0" style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div>
+                      <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:600")}>
+                        Know your 100% Arabica
+                      </div>
+                      <h2 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(32px,3.8vw,54px);line-height:1.04;margin-top:16px")}>
+                        Artisanal Coffees
+                      </h2>
+                    </div>
+                    <div style={st("display:flex;gap:8px;flex-wrap:wrap")}>
+                      {beans.map((b, i) => (
+                        <button key={i} onClick={b.pick} style={st(b.style)}>{b.name}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div data-reveal="60" style={st("display:grid;grid-template-columns:0.85fr 1fr 0.9fr;gap:0;margin-top:48px;border:1px solid rgba(94,43,23,.16);background:#EED7BF")}>
+                    <div style={st("overflow:hidden;background:#DFCBB9;min-height:520px")}>
+                      <div className="hv10" style={st("width:100%;height:100%;transition:transform 1.5s cubic-bezier(.2,.7,.2,1)")}>
+                        <ImageSlot id={bean.slot} placeholder={bean.shot} />
+                      </div>
+                    </div>
+                    <div style={st("padding:46px 42px;border-right:1px solid rgba(94,43,23,.16)")}>
+                      <div style={st("display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap")}>
+                        <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:600")}>
+                          {bean.badge || '100% Arabica'}
+                        </div>
+                        {bean.form && (
+                          <div style={st("font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#96755C")}>
+                            {bean.form}
+                          </div>
+                        )}
+                      </div>
+                      <h3 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(28px,3vw,40px);line-height:1.1;margin-top:12px")}>
+                        {bean.name}
+                      </h3>
+                      <div style={st("font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:20px;color:#6E4A34;margin-top:6px")}>
+                        {bean.farm}
+                      </div>
+                      <div style={st("margin-top:28px")}>
+                        <div style={st("display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(94,43,23,.14);font-size:13.5px")}>
+                          <span style={st("font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#96755C")}>
+                            Origin
+                          </span>
+                          <span>{bean.origin}</span>
+                        </div>
+                        <div style={st("display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(94,43,23,.14);font-size:13.5px;gap:20px")}>
+                          <span style={st("font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#96755C;white-space:nowrap")}>
+                            Process
+                          </span>
+                          <span style={st("text-align:right")}>{bean.process}</span>
+                        </div>
+                        <div style={st("display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(94,43,23,.14);font-size:13.5px")}>
+                          <span style={st("font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#96755C")}>Roast Level</span>
+                          <span>{bean.roast}</span>
+                        </div>
+                        <div style={st("display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(94,43,23,.14);font-size:13.5px")}>
+                          <span style={st("font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#96755C")}>Acidity</span>
+                          <span>{bean.acidity}</span>
+                        </div>
+                        {bean.brewMethods && (
+                          <div style={st("display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(94,43,23,.14);border-bottom:1px solid rgba(94,43,23,.14);font-size:13.5px")}>
+                            <span style={st("font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#96755C")}>Brew Methods</span>
+                            <span>{bean.brewMethods.join(' · ')}</span>
+                          </div>
+                        )}
+                      </div>
+                      <div style={st("margin-top:22px")}>
+                        <div style={st("font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#96755C;margin-bottom:10px")}>
+                          Flavour Profile
+                        </div>
+                        <div style={st("display:flex;gap:8px;flex-wrap:wrap")}>
+                          {bean.notes.map((n, i) => (
+                            <span key={i} style={st("font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#A35730;border:1px solid rgba(163,87,48,.4);padding:8px 12px;background:rgba(251,248,244,.5)")}>
+                              {n}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={st("padding:46px 42px;background:#EFE3D8")}>
+                      <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#96755C")}>
+                        Taste profile
+                      </div>
+                      <div style={st("margin-top:30px")}>
+                        {beanProfile.map((p, i) => (
+                          <div key={i} style={st("margin-bottom:24px")}>
+                            <div style={st("display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px")}>
+                              <span style={st("font-size:11.5px;letter-spacing:.1em;text-transform:uppercase")}>
+                                {p.label}
+                              </span>
+                              <span style={st("font-family:'Playfair Display',Georgia,serif;font-size:15px;color:#96755C")}>
+                                {p.num}
+                              </span>
+                            </div>
+                            <div style={st("height:2px;background:rgba(94,43,23,.14);position:relative")}>
+                              <div style={st(p.barStyle)} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <p style={st("font-size:12.5px;line-height:1.7;color:#96755C;margin-top:30px;padding-top:18px;border-top:1px solid rgba(94,43,23,.14)")}>
+                        A simple in-house tasting guide to help you compare coffees at a glance. Profiles are revisited whenever a new lot lands.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section className="coffee-brew-section" style={st("padding:120px 0;background:#5E2B17;color:#FBF8F4")}>
+                <div style={st("max-width:1560px;margin:0 auto;padding:0 40px")}>
+                  <div className="coffee-brew-section__heading" data-reveal="0" style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid rgba(251,248,244,.2)")}>
+                    <div>
+                      <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#B78765;font-weight:500")}>
+                        Ways to brew
+                      </div>
+                      <h2 className="coffee-brew-section__title" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(32px,3.8vw,54px);line-height:1.04;margin-top:16px")}>
+                        Choose your brew
+                      </h2>
+                    </div>
+                    <div style={st("display:flex;gap:8px")}>
+                      <button className="hv11" onClick={railBrewPrev} aria-label="Previous" style={st("width:48px;height:48px;border:1px solid rgba(251,248,244,.3);background:transparent;color:#FBF8F4;cursor:pointer;font-size:16px;transition:all .3s ease")}>
+                        ←
+                      </button>
+                      <button className="hv11" onClick={railBrewNext} aria-label="Next" style={st("width:48px;height:48px;border:1px solid rgba(251,248,244,.3);background:transparent;color:#FBF8F4;cursor:pointer;font-size:16px;transition:all .3s ease")}>
+                        →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="coffee-brew-section__rail" data-reveal="60" data-rail="" ref={railRefBrew} style={st("display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:48px 40px 14px;max-width:1640px;margin:0 auto")}>
+                  {brews.map((b, i) => (
+                    <div className="coffee-brew-section__card" key={i} style={st("flex:0 0 400px;scroll-snap-align:start;border:1px solid rgba(251,248,244,.2)")}>
+                      <div className="coffee-brew-section__image" style={st("overflow:hidden;aspect-ratio:4/3;background:#71351C")}>
+                        <div className="hv12" style={st("width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)")}>
+                          <ImageSlot id={b.slot} placeholder={b.shot} />
+                        </div>
+                      </div>
+                      <div className="coffee-brew-section__body" style={st("padding:30px 28px 34px")}>
+                        <div style={st("display:flex;justify-content:space-between;align-items:baseline;gap:16px")}>
+                          <h3 className="coffee-brew-section__name" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:28px")}>
+                            {b.name}
+                          </h3>
+
+                        </div>
+                        <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,248,244,.55);margin-top:8px")}>
+                          {b.kicker}
+                        </div>
+                        <p style={st("font-size:13.5px;line-height:1.75;color:rgba(251,248,244,.66);margin-top:16px")}>
+                          {b.copy}
+                        </p>
+                        <div style={st("margin-top:22px;padding-top:16px;border-top:1px solid rgba(251,248,244,.18)")}>
+                          {b.spec.map((s, i) => (
+                            <div key={i} style={st("font-size:12.5px;color:rgba(251,248,244,.8);padding:5px 0")}>
+                              {s}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              <section className="coffee-bar-feature" style={st("padding:120px 40px;background:#EED7BF")}>
+                <div className="coffee-bar-feature__layout" style={st("max-width:1560px;margin:0 auto;display:grid;grid-template-columns:1fr 1.15fr;gap:76px;align-items:start")}>
+                  <div>
+                    <div data-reveal="0" style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      Beyond the classics
+                    </div>
+                    <h2 className="coffee-bar-feature__title" data-reveal="50" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(30px,3.4vw,48px);line-height:1.05;margin-top:18px")}>
+                      More from
+                      <br />
+                      the bar
+                    </h2>
+                    <p data-reveal="100" style={st("font-size:15px;line-height:1.8;color:#6E4A34;margin-top:22px;max-width:42ch")}>
+                      Coffee is the centre of the bar, not the limit of it. Seasonal drinks, tea, matcha, drinking chocolate and cold favourites are built with the same attention to balance and ingredients.
+                    </p>
+                    <div className="coffee-bar-feature__photo" data-reveal="150" style={st("overflow:hidden;margin-top:40px;aspect-ratio:4/5;background:#EFE3D8")}>
+                      <div className="hv7" style={st("width:100%;height:100%;transition:transform 1.5s cubic-bezier(.2,.7,.2,1)")}>
+                        <ImageSlot id="bev-hero" placeholder="Seasonal drink on marble - saffron latte in glass, cardamom and linen props, cinematic light (portrait)" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="coffee-bar-feature__list" data-reveal="80">
+                    <div style={st("display:flex;align-items:baseline;padding-bottom:14px;border-bottom:1px solid rgba(94,43,23,.18)")}>
+                      <span style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C")}>Drinks</span>
+                    </div>
+                    {this.barDrinks.map((drink) => (
+                      <div className="coffee-bar-feature__item" key={drink.name} style={st("display:flex;justify-content:space-between;gap:24px;padding:22px 0;border-bottom:1px solid rgba(94,43,23,.1)")}>
+                        <div>
+                          <div style={st("font-size:16px")}>{drink.name}</div>
+                          <div style={st("font-size:12.5px;color:#96755C;margin-top:5px")}>{drink.detail}</div>
+                        </div>
+                        <div style={st("font-size:14px;color:#6E4A34;white-space:nowrap")}>{drink.price}</div>
+                      </div>
+                    ))}
+                    <div style={st("margin-top:44px;padding:34px 32px;background:#EFE3D8")}>
+                      <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                        New to the bar?
+                      </div>
+                      <p style={st("font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;line-height:1.55;font-style:italic;margin-top:14px")}>
+                        Try a Coconut Groove for a creamy chilled coffee, or a Dirty Hot Chocolate for a richer cup with a bittersweet espresso finish.
+                      </p>
+                      <div style={st("font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#96755C;margin-top:18px")}>
+                        Ask the bar team
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+        {isFood && <PracticalFoodMenu openOrder={openMenuOrder} openReserve={openReserve} />}
+        {isStory && (
+          <StoryPage copy={copy.story} flower={<PaperFlower variant="story" />} openReserve={openReserve} goCoffee={goCoffee} goFood={goFood} goVisit={goVisit} />
+        )}
+        {isExp && (
+          <main className="cafe-experiences">
+            <section className="cafe-experiences__hero" data-flower-section="">
+              <div className="cafe-experiences__eyebrow">
+                <span>{copy.experiences.eyebrowLeft}</span>
+                <span>{copy.experiences.eyebrowRight}</span>
+              </div>
+              <h1 data-reveal="0">
+                {copy.experiences.titleLine1}<br />
+                {copy.experiences.titleLine2}<br />
+                <em>{copy.experiences.titleLine3}</em>
+              </h1>
+              <p>From a private celebration to a considered business gathering, tell us what you have in mind and we’ll help find the right setting.</p>
+            </section>
+            <section className="cafe-experiences__modules" aria-label="Beanery café modules">
+              <CafeModules goFood={goFood} detailed />
+            </section>
+            <EventEnquiry />
+          </main>
+        )}
+        {isGallery && <GalleryPage />}
+        {isJournal && (
+          <>
+            <div>
+              <section style={st("padding:146px 40px 0;background:#EED7BF")}>
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      {copy.journal.eyebrowLeft}
+                    </div>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#96755C")}>
+                      {copy.journal.eyebrowRight}
+                    </div>
+                  </div>
+                  <h1 data-reveal="0" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(44px,7vw,124px);line-height:.93;letter-spacing:-.03em;margin-top:52px")}>
+                    {copy.journal.titleLine1}
+                    <br />
+                    <span style={st("font-style:italic;color:#A35730")}>{copy.journal.titleLine2}</span>
+                  </h1>
+                </div>
+              </section>
+              <section className="journal-page-content">
+                <div className="journal-page-content__inner">
+                  {journal.length === 0 ? <div className="journal-empty"><span>✳</span><p className="hospitality-label">From the Beanery team</p><h2>Notes are taking shape.</h2><p>We’re gathering stories about the coffee, food and people that make Beanery. Check back for notes from behind the counter.</p></div> : <>
+                    {journal[0] ? <article className="journal-feature">
+                      <div className="journal-feature__image"><img src={journal[0].image} alt={journal[0].title} style={journalImageStyle(journal[0])} /></div>
+                      <div className="journal-feature__copy"><p className="journal-card__meta">{journal[0].category}<span />{formatJournalDate(journal[0].date)}<span />{journal[0].read} read</p><h2>{journal[0].title}</h2><p className="journal-feature__dek">{journal[0].dek}</p><div className="journal-article-body">{journal[0].body.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></div>
+                    </article> : null}
+                    {journal.length > 1 ? <div className="journal-card-grid">{journal.slice(1).map((entry) => <article className="journal-card" key={entry.id}><div className="journal-card__image"><img src={entry.image} alt={entry.title} loading="lazy" style={journalImageStyle(entry)} /></div><div className="journal-card__copy"><p className="journal-card__meta">{entry.category}<span />{formatJournalDate(entry.date)}</p><h2>{entry.title}</h2><p className="journal-card__dek">{entry.dek}</p><details className="journal-card__story"><summary>Read the story <span>{entry.read} read</span></summary><div className="journal-article-body">{entry.body.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></details></div></article>)}</div> : null}
+                  </>}
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+        {isVisit && (
+          <>
+            <div>
+              <section data-flower-section="" style={st("padding:146px 40px 0;background:#EED7BF")}>
+                <PaperFlower variant="visit" />
+                <div style={st("max-width:1560px;margin:0 auto")}>
+                  <div style={st("display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(94,43,23,.14)")}>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      {copy.visit.eyebrowLeft}
+                    </div>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#96755C")}>
+                      {copy.visit.eyebrowRight}
+                    </div>
+                  </div>
+                  <h1 data-reveal="0" style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(44px,7vw,124px);line-height:.93;letter-spacing:-.03em;margin-top:52px")}>
+                    {copy.visit.titleLine1}
+                    <br />
+                    <span style={st("font-style:italic;color:#A35730")}>{copy.visit.titleLine2}</span>
+                  </h1>
+                  <div data-reveal="80" style={st("display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:60px;padding-top:32px;border-top:1px solid rgba(94,43,23,.14)")}>
+                    <div>
+                      <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C")}>
+                        Address
+                      </div>
+                      <p style={st("font-size:14.5px;line-height:1.75;margin-top:14px")}>
+                        <Lines text={copy.visit.address} />
+                      </p>
+                    </div>
+                    <div>
+                      <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C")}>
+                        Hours
+                      </div>
+                      <p style={st("font-size:14.5px;line-height:1.75;margin-top:14px")}>
+                        <Lines text={copy.visit.hours} />
+                      </p>
+                    </div>
+                    <div>
+                      <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#96755C")}>
+                        Contact
+                      </div>
+                      <p style={st("font-size:14.5px;line-height:1.75;margin-top:14px")}>
+                        <Lines text={copy.visit.contact} />
+                      </p>
+                    </div>
+                    <div>
+                      <div style={st("font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#2E5D36")}>
+                        Good to know
+                      </div>
+                      <p style={st("font-size:14.5px;line-height:1.75;margin-top:14px")}>
+                        <Lines text={copy.visit.goodToKnow} />
+                      </p>
+                    </div>
+                  </div>
+                  <div data-reveal="140" style={st("margin-top:60px;overflow:hidden;height:56vh;min-height:400px;background:#DFCBB9;position:relative")}>
+                    <LocalityMap />
+                    <div style={st("position:absolute;left:32px;bottom:32px;background:#EED7BF;padding:20px 24px;pointer-events:none")}>
+                      <div style={st("font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730")}>
+                        In the neighbourhood
+                      </div>
+                      <div style={st("font-family:'Playfair Display',Georgia,serif;font-size:19px;margin-top:6px")}>
+                        Senapati Bapat Road · Gokhalenagar
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section style={st("padding:120px 40px;background:#EED7BF")}>
+                <div style={st("max-width:1560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid rgba(94,43,23,.16)")}>
+                  <div data-reveal="0" style={st("padding:56px 48px;border-right:1px solid rgba(94,43,23,.16)")}>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      Plan your visit
+                    </div>
+                    <h2 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(28px,3.2vw,44px);line-height:1.05;margin-top:16px")}>
+                      Reserve a table
+                    </h2>
+                    <p style={st("font-size:14.5px;line-height:1.8;color:#6E4A34;margin-top:16px;max-width:40ch")}>
+                      Reserve an everyday table, or talk with us about the ventilated gathering room, rooftop seating, conference room or a team event. We’ll help you find the right setting.
+                    </p>
+                    <button className="hv2" onClick={openReserve} style={st("margin-top:28px;width:100%;text-align:left;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:19px 26px;cursor:pointer;transition:background .35s ease")}>
+                      Make a reservation
+                    </button>
+                  </div>
+                  <div data-reveal="60" style={st("padding:56px 48px;background:#EFE3D8")}>
+                    <div style={st("font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#A35730;font-weight:500")}>
+                      Beanery to go
+                    </div>
+                    <h2 style={st("font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(28px,3.2vw,44px);line-height:1.05;margin-top:16px")}>
+                      Coffee, food and beans to go
+                    </h2>
+                    <p style={st("font-size:14.5px;line-height:1.8;color:#6E4A34;margin-top:16px;max-width:40ch")}>
+                      Order coffee, food and baked goods for collection or local delivery, and take a bag of coffee home for later.
+                    </p>
+                    <div style={st("margin-top:32px")}>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid rgba(94,43,23,.16);font-size:14.5px")}>
+                        <span>Collection</span>
+                        <span style={st("color:#6E4A34")}>From the bar</span>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid rgba(94,43,23,.16);font-size:14.5px")}>
+                        <span>Delivery</span>
+                        <span style={st("color:#6E4A34")}>Local delivery</span>
+                      </div>
+                      <div style={st("display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid rgba(94,43,23,.16);border-bottom:1px solid rgba(94,43,23,.16);font-size:14.5px")}>
+                        <span>Coffee beans</span>
+                        <span style={st("color:#6E4A34")}>Available for home brewing</span>
+                      </div>
+                    </div>
+                    <div style={st("display:flex;gap:12px;margin-top:28px;flex-wrap:wrap")}>
+                      <button className="hv2" onClick={openOrder} style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;color:#FBF8F4;background:#5E2B17;border:none;padding:19px 30px;cursor:pointer;transition:background .35s ease")}>
+                        Order online
+                      </button>
+                      <a className="hv15" href="tel:+919860934080" style={st("font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;border:1px solid rgba(94,43,23,.3);padding:19px 30px;transition:all .3s ease")}>
+                        Call Beanery
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+      </div>
+      {menuBookOpen ? <React.Suspense fallback={<div className="menu-flipbook-loading" role="status">Opening the Beanery menu…</div>}><MenuFlipbook open onClose={this.closeMenuBook} /></React.Suspense> : null}
+      <footer style={st("background:#5E2B17;color:#FBF8F4;padding:110px 40px 44px")}>
+        <div style={st("max-width:1560px;margin:0 auto")}>
+          <div style={st("display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid rgba(251,248,244,.2)")}>
+            <div>
+              <Img src={logoLight} alt="Beanery: Coffee · Kitchen" style={st("width:360px;max-width:100%;height:auto;display:block")} />
+              <div style={st("font-size:9px;letter-spacing:.42em;color:rgba(251,248,244,.55);margin-top:16px;padding-left:.42em")}>
+                PUNE, INDIA
+              </div>
+              <p style={st("font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;line-height:1.5;font-style:italic;color:rgba(251,248,244,.8);margin-top:32px;max-width:26ch")}>
+                Coffee worth knowing. Food worth staying for.
+              </p>
+              <div style={st("margin-top:34px;padding-top:20px;border-top:1px solid rgba(251,248,244,.2);max-width:380px")}>
+                <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,248,244,.5)")}>
+                  Locations
+                </div>
+                <div style={st("display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13.5px;color:rgba(251,248,244,.85)")}>
+                  <span>Pune</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,248,244,.5)")}>
+                Explore
+              </div>
+              <div style={st("display:flex;flex-direction:column;gap:12px;margin-top:20px;font-size:14px")}>
+                <a className="hv17" href="#top" onClick={goStory} style={st("color:rgba(251,248,244,.85)")}>
+                  Our Story
+                </a>
+                <a className="hv17" href="#top" onClick={goCoffee} style={st("color:rgba(251,248,244,.85)")}>
+                  Coffee
+                </a>
+                <a className="hv17" href="#top" onClick={goFood} style={st("color:rgba(251,248,244,.85)")}>Menu</a>
+                <a className="hv17" href="#top" onClick={goExp} style={st("color:rgba(251,248,244,.85)")}>
+                  Events
+                </a>
+                <a className="hv17" href="#/experiences#meeting-room" onClick={goExperienceSection('meeting-room')} style={st("color:rgba(251,248,244,.85)")}>Meeting Room</a>
+                <a className="hv17" href="#/experiences#event-enquiry" onClick={goExperienceSection('event-enquiry')} style={st("color:rgba(251,248,244,.85)")}>Event Booking</a>
+                <a className="hv17" href="#top" onClick={goJournal} style={st("color:rgba(251,248,244,.85)")}>
+                  Journal
+                </a>
+              </div>
+            </div>
+            <div>
+              <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,248,244,.5)")}>
+                Visit
+              </div>
+              <div style={st("font-size:14px;line-height:1.9;color:rgba(251,248,244,.85);margin-top:20px")}>
+                <Lines text={copy.visit.address} />
+                <br />
+                <br />
+                Daily from 8:00
+                <br />
+                +91 98609 34080
+              </div>
+            </div>
+            <div>
+              <div style={st("font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,248,244,.5)")}>
+                Follow
+              </div>
+              <div style={st("display:flex;flex-direction:column;gap:12px;margin-top:20px;font-size:14px")}>
+                <a className="hv17" href={site.instagramUrl} target="_blank" rel="noopener noreferrer" style={st("color:rgba(251,248,244,.85)")}>Instagram ↗</a>
+                <a className="hv17" href={site.mapsUrl} target="_blank" rel="noopener noreferrer" style={st("color:rgba(251,248,244,.85)")}>Google Maps ↗</a>
+                <a className="hv17" href="tel:+919860934080" style={st("color:rgba(251,248,244,.85)")}>Call Beanery</a>
+              </div>
+              <button className="hv3" onClick={openReserve} style={st("margin-top:28px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#5E2B17;background:#EED7BF;border:none;padding:15px 24px;cursor:pointer;transition:all .3s ease")}>
+                Reserve
+              </button>
+            </div>
+          </div>
+          <div style={st("display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:26px;font-size:11px;letter-spacing:.1em;color:rgba(251,248,244,.45)")}>
+            <span>© {new Date().getFullYear()} Beanery</span>
+            <span>Privacy · Terms · Accessibility</span>
+            {/* Staff door to the content admin. "The Pass" is the counter where
+                finished plates leave the kitchen - an insider word, so it reads
+                as staff-only without announcing itself to guests. */}
+            <a
+              className="hv17"
+              href="/admin.html"
+              style={st("color:rgba(251,248,244,.4);font-size:10px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;transition:color .3s ease")}
+              title="Staff content admin"
+            >
+              The Pass
+            </a>
+          </div>
+        </div>
+      </footer>
+      </>
+    );
+  }
+}

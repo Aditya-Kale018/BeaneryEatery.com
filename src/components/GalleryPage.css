@@ -1,0 +1,36 @@
+.gallery-page{min-height:100svh;padding-top:92px;background:#2f2119;color:#fbf8f4}
+.gallery-page__wall{width:100%;min-height:calc(100svh - 92px);background:#2f2119}
+.gallery-viewer{position:fixed;z-index:9999;inset:0;display:flex;align-items:center;justify-content:center;padding:54px 78px 46px;background:rgba(23,16,12,.97);color:#fbf8f4;animation:gallery-viewer-in .3s ease both}
+.gallery-viewer figure{display:flex;width:min(100%,1440px);height:100%;margin:0;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.gallery-viewer img{display:block;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 28px 100px rgba(0,0,0,.4);animation:gallery-photo-in .4s cubic-bezier(.2,.72,.25,1) both}
+.gallery-viewer figcaption{display:flex;width:100%;justify-content:flex-end;color:rgba(251,248,244,.76);font-size:12px;letter-spacing:.04em}
+.gallery-viewer__close,.gallery-viewer__arrow{position:absolute;display:grid;place-items:center;border:1px solid rgba(251,248,244,.5);background:rgba(255,255,255,.08);color:#fbf8f4;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease;z-index:10000}
+.gallery-viewer__close{top:24px;right:28px;width:48px;height:48px;border-radius:50%;font:28px/1 Georgia,serif}
+.gallery-viewer__arrow{top:50%;width:48px;height:48px;border-radius:50%;font:24px/1 Georgia,serif;transform:translateY(-50%)}
+.gallery-viewer__arrow--prev{left:28px}
+.gallery-viewer__arrow--next{right:28px}
+.gallery-viewer__close:hover,.gallery-viewer__arrow:hover{background:rgba(255,255,255,.24)}
+.gallery-viewer__close:active{transform:scale(.92)}
+.gallery-viewer__arrow:active{transform:translateY(-50%) scale(.92)}
+
+body.gallery-viewer-open [data-r="nav"] {
+  display: none !important;
+}
+
+@keyframes gallery-viewer-in{from{opacity:0}to{opacity:1}}
+@keyframes gallery-photo-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+@media(max-width:760px){
+  .gallery-page{padding-top:80px}
+  .gallery-page__wall{min-height:calc(100svh - 80px)}
+  .gallery-viewer{padding:54px 12px 74px}
+  .gallery-viewer__close{top:14px;right:14px;width:42px;height:42px;font:24px/1 Georgia,serif}
+  .gallery-viewer__arrow{top:auto;bottom:14px;width:42px;height:42px;transform:none}
+  .gallery-viewer__arrow--prev{left:calc(50% - 52px)}
+  .gallery-viewer__arrow--next{right:calc(50% - 52px)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .gallery-viewer,.gallery-viewer img{animation:none}
+  .gallery-viewer__close,.gallery-viewer__arrow{transition:none}
+}
